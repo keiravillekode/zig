@@ -1,0 +1,133 @@
+{
+  "cases": [
+    {
+      "description": "tied winners need not be next to each other",
+      "property": "bestHands",
+      "comment": "Catches solutions that return a contiguous run of hands, or that only compare neighbouring hands.",
+      "input": {
+        "hands": [
+          "AS KS QD JH 9H",
+          "2C 4D 6H 8S 10C",
+          "AD KD QC JC 9S"
+        ]
+      },
+      "expected": [
+        "AS KS QD JH 9H",
+        "AD KD QC JC 9S"
+      ]
+    },
+    {
+      "description": "hands that are tied with each other can both lose to a later hand",
+      "property": "bestHands",
+      "comment": "Catches solutions that drop only one of the earlier tied hands when a better hand turns up.",
+      "input": {
+        "hands": [
+          "3S 4S 5D 6H JH",
+          "3H 4H 5C 6C JD",
+          "2S 2H 7D 8C 9H"
+        ]
+      },
+      "expected": [
+        "2S 2H 7D 8C 9H"
+      ]
+    },
+    {
+      "description": "highest pair wins, even when the other hand has the highest card",
+      "property": "bestHands",
+      "comment": "Catches solutions that compare the cards from highest to lowest, without first comparing the rank of the pair.",
+      "input": {
+        "hands": [
+          "3S 3H AD QC JH",
+          "KS KH 2D 3C 4H"
+        ]
+      },
+      "expected": [
+        "KS KH 2D 3C 4H"
+      ]
+    },
+    {
+      "description": "both hands have two pairs, highest ranked pair wins, even when the other hand has the highest card",
+      "property": "bestHands",
+      "comment": "Catches solutions that compare the kicker before the pairs.",
+      "input": {
+        "hands": [
+          "3S 3H 2D 2C AH",
+          "KS KH QD QC 4H"
+        ]
+      },
+      "expected": [
+        "KS KH QD QC 4H"
+      ]
+    },
+    {
+      "description": "both hands have two pairs, with the same highest ranked pair, tie goes to low pair, even when the other hand has the highest kicker",
+      "property": "bestHands",
+      "comment": "Catches solutions that compare the kicker before the low pair.",
+      "input": {
+        "hands": [
+          "KS KH 2D 2C AH",
+          "KD KC QD QH 3S"
+        ]
+      },
+      "expected": [
+        "KD KC QD QH 3S"
+      ]
+    },
+    {
+      "description": "both hands have three of a kind, tie goes to highest ranked triplet, even when the other hand has the highest card",
+      "property": "bestHands",
+      "comment": "Catches solutions that compare the cards from highest to lowest, without first comparing the rank of the triplet.",
+      "input": {
+        "hands": [
+          "5S 5H 5D AC KH",
+          "QS QH QD 2C 3H"
+        ]
+      },
+      "expected": [
+        "QS QH QD 2C 3H"
+      ]
+    },
+    {
+      "description": "an ace with four consecutive cards that do not start at 2 is not a straight (3 4 5 6 A)",
+      "property": "bestHands",
+      "comment": "Catches solutions that detect an ace-low straight as an ace plus any four consecutive ranks.",
+      "input": {
+        "hands": [
+          "3S 4H 5D 6C AS",
+          "2S 2H 7D 8C 9H"
+        ]
+      },
+      "expected": [
+        "2S 2H 7D 8C 9H"
+      ]
+    },
+    {
+      "description": "an ace with a 5 as the next highest card is not necessarily a straight (A 2 3 5 5)",
+      "property": "bestHands",
+      "comment": "Catches solutions that detect an ace-low straight from the highest two ranks, without checking that all five ranks are different.",
+      "input": {
+        "hands": [
+          "2S 3C 5H 5D AS",
+          "6S 6H 2D 3C 4H"
+        ]
+      },
+      "expected": [
+        "6S 6H 2D 3C 4H"
+      ]
+    },
+    {
+      "description": "an ace is high unless it starts a straight (A 2 3 4 6)",
+      "property": "bestHands",
+      "comment": "Catches solutions that count the ace as low whenever the hand also holds low cards.",
+      "input": {
+        "hands": [
+          "AS 2H 3D 4C 6S",
+          "KS QH 10D 9C 7S"
+        ]
+      },
+      "expected": [
+        "AS 2H 3D 4C 6S"
+      ]
+    }
+  ]
+}

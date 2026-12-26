@@ -1143,6 +1143,14 @@
         "difficulty": 6
       },
       {
+        "slug": "poker",
+        "name": "Poker",
+        "uuid": "03239911-89b4-47df-8f0e-30cecf9ccb83",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "rail-fence-cipher",
         "name": "Rail Fence Cipher",
         "uuid": "db06d047-2ae9-4c12-a709-1d0c38e2698e",
