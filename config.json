@@ -1175,6 +1175,14 @@
         "difficulty": 6
       },
       {
+        "slug": "alphametics",
+        "name": "Alphametics",
+        "uuid": "038069e9-62be-461c-a0d5-943d1bd88503",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 7
+      },
+      {
         "slug": "binary-search-tree",
         "name": "Binary Search Tree",
         "uuid": "44295913-ef1a-4a84-a3fd-1043b4e9d0f8",

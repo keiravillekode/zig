@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "description": "leading zero in the result is invalid",
+      "property": "solve",
+      "comment": "Two two-digit numbers add up to less than 200, so the sum only works with E = 0: this catches a solution that rejects leading zeros in the addends only.",
+      "input": {
+        "puzzle": "AB + CD == EFGH"
+      },
+      "expected": null
+    },
+    {
+      "description": "puzzle with eleven letters has no solution",
+      "property": "solve",
+      "comment": "There are only ten digits: this catches a solution that reuses a digit, or that overflows a buffer of ten letters.",
+      "input": {
+        "puzzle": "ABCDEF + GHIJK == ABCDEF"
+      },
+      "expected": null
+    }
+  ]
+}
