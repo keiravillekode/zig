@@ -1135,6 +1135,14 @@
         "difficulty": 6
       },
       {
+        "slug": "grep",
+        "name": "Grep",
+        "uuid": "bd83747f-b257-4768-a175-ab07df5b22a4",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "piecing-it-together",
         "name": "Piecing It Together",
         "uuid": "6e8760d1-f231-42b8-a6ad-ac9cd36528d9",

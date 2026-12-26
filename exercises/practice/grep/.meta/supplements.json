@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "description": "Last line without a trailing newline is still searched",
+      "property": "grep",
+      "comment": "Catches solutions that only see lines terminated by a newline.",
+      "input": {
+        "pattern": "end",
+        "flags": ["-n"],
+        "files": ["no-newline.txt"],
+        "extra_files": {
+          "no-newline.txt": "the beginning\nthe end"
+        }
+      },
+      "expected": [
+        "2:the end"
+      ]
+    },
+    {
+      "description": "Empty lines are lines too",
+      "property": "grep",
+      "comment": "Catches solutions that skip empty lines while tokenizing (for example with\n`std.mem.tokenizeScalar`), which loses lines and shifts the line numbers.",
+      "input": {
+        "pattern": "",
+        "flags": ["-n", "-x"],
+        "files": ["gaps.txt"],
+        "extra_files": {
+          "gaps.txt": "one\n\nthree\n\n\nsix\n"
+        }
+      },
+      "expected": [
+        "2:",
+        "4:",
+        "5:"
+      ]
+    },
+    {
+      "description": "Empty file has no lines",
+      "property": "grep",
+      "comment": "Catches solutions that report one (empty) line for an empty file.",
+      "input": {
+        "pattern": "anything",
+        "flags": ["-v"],
+        "files": ["empty.txt", "iliad.txt"],
+        "extra_files": {
+          "empty.txt": ""
+        }
+      },
+      "expected": [
+        "iliad.txt:Achilles sing, O Goddess! Peleus' son;",
+        "iliad.txt:His wrath pernicious, who ten thousand woes",
+        "iliad.txt:Caused to Achaia's host, sent many a soul",
+        "iliad.txt:Illustrious into Ades premature,",
+        "iliad.txt:And Heroes gave (so stood the will of Jove)",
+        "iliad.txt:To dogs and to all ravening fowls a prey,",
+        "iliad.txt:When fierce dispute had separated once",
+        "iliad.txt:The noble Chief Achilles from the son",
+        "iliad.txt:Of Atreus, Agamemnon, King of men."
+      ]
+    },
+    {
+      "description": "Line numbers can have several digits",
+      "property": "grep",
+      "comment": "Catches solutions that format the line number as a single digit character.",
+      "input": {
+        "pattern": "1",
+        "flags": ["-n"],
+        "files": ["numbers.txt"],
+        "extra_files": {
+          "numbers.txt": "a0\na1\na2\na3\na4\na5\na6\na7\na8\na9\nb0\nb1\nb2\n"
+        }
+      },
+      "expected": [
+        "2:a1",
+        "12:b1"
+      ]
+    },
+    {
+      "description": "Lines can be very long",
+      "property": "grep",
+      "comment": "Catches solutions that read lines into a fixed-size buffer: they either fail\non the 20 000 byte line or split it, which shifts the line numbers.",
+      "input": {
+        "pattern": "needle",
+        "flags": ["-n"],
+        "files": ["haystack.txt"],
+        "extra_files": {
+          "haystack.txt": [
+            {"repeat": "x", "times": 20000},
+            "\nthe needle\n"
+          ]
+        }
+      },
+      "expected": [
+        "2:the needle"
+      ]
+    },
+    {
+      "description": "Inverted print file names flag lists files with a non-matching line",
+      "property": "grep",
+      "comment": "Catches solutions that apply `-l` before `-v`, or that list a file once per\nselected line. Every line of all-of.txt contains the pattern.",
+      "input": {
+        "pattern": "Of",
+        "flags": ["-l", "-v"],
+        "files": ["all-of.txt", "paradise-lost.txt", "iliad.txt"],
+        "extra_files": {
+          "all-of.txt": "Of mice\nOf men\n"
+        }
+      },
+      "expected": [
+        "paradise-lost.txt",
+        "iliad.txt"
+      ]
+    },
+    {
+      "description": "Missing file is an error",
+      "property": "grep",
+      "comment": "The error from opening the file should be passed on to the caller, and the\noutput collected from the earlier files must not be leaked.",
+      "input": {
+        "pattern": "Agamemnon",
+        "flags": [],
+        "files": ["iliad.txt", "odyssey.txt"]
+      },
+      "expected": {
+        "error": "FileNotFound"
+      }
+    },
+    {
+      "description": "No memory is leaked when an allocation fails",
+      "property": "grepAllocationFailures",
+      "comment": "Fails every allocation in turn. Catches solutions that leak the contents of\na file or the output collected so far when a later allocation fails.",
+      "input": {
+        "pattern": "that",
+        "flags": ["-n"],
+        "files": ["iliad.txt", "midsummer-night.txt", "paradise-lost.txt"]
+      },
+      "expected": []
+    }
+  ]
+}
