@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "description": "strings are lists of bytes",
+      "property": "append",
+      "comment": "Genericity: the element type is u8 rather than i32.",
+      "input": { "type": "u8", "list1": "hello, ", "list2": "world" },
+      "expected": "hello, world"
+    },
+    {
+      "description": "list of strings",
+      "property": "concat",
+      "comment": "Genericity: the element type is u8 rather than i32.",
+      "input": { "type": "u8", "lists": ["con", "", "cat", "enate"] },
+      "expected": "concatenate"
+    },
+    {
+      "description": "frees everything when an allocation fails",
+      "property": "concat",
+      "check": "allocation failures",
+      "comment": "Fails each allocation in turn: a concat built from repeated appends must not leak the intermediate lists.",
+      "input": { "lists": [[1, 2], [3], [], [4, 5, 6]] },
+      "expected": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "description": "floats, keeping duplicates in their original order",
+      "property": "filter",
+      "comment": "Genericity: the element type is f64 rather than i32.",
+      "input": {
+        "type": "f64",
+        "list": [-2.5, 3.0, -0.5, 0.0, -2.5, 7.25],
+        "function": "(x) -> x < 0"
+      },
+      "expected": [-2.5, -0.5, -2.5]
+    },
+    {
+      "description": "frees everything when an allocation fails",
+      "property": "filter",
+      "check": "allocation failures",
+      "comment": "Fails each allocation in turn: a filter that over-allocates and then shrinks must not leak its buffer.",
+      "input": { "list": [1, 2, 3, 5], "function": "(x) -> x modulo 2 == 1" },
+      "expected": [1, 3, 5]
+    },
+    {
+      "description": "list of strings",
+      "property": "length",
+      "comment": "Genericity: the elements are slices, and it is the outer list that is measured.",
+      "input": { "type": "[]const u8", "list": ["one", "", "three"] },
+      "expected": 3
+    },
+    {
+      "description": "result type differs from element type",
+      "property": "map",
+      "comment": "Genericity: maps []const u8 to usize, so the result cannot be allocated as a list of the input's element type.",
+      "input": {
+        "list": ["", "a", "list", "of", "strings"],
+        "function": "(s) -> number of bytes in s"
+      },
+      "expected": [0, 1, 4, 2, 7]
+    },
+    {
+      "description": "accumulator type differs from element type",
+      "property": "foldl",
+      "comment": "Genericity: folds u8 digits into a u64 that overflows u8, with a function that is neither commutative nor associative.",
+      "input": {
+        "list": [1, 2, 3, 4],
+        "initial": 0,
+        "function": "(acc, digit) -> acc * 10 + digit"
+      },
+      "expected": 1234
+    },
+    {
+      "description": "large list",
+      "property": "foldl",
+      "comment": "A recursive fold overflows the stack here: Zig does not guarantee tail call elimination.",
+      "input": {
+        "list": { "repeat": 1, "count": 1000000 },
+        "initial": 0,
+        "function": "(acc, el) -> acc + el"
+      },
+      "expected": 1000000
+    },
+    {
+      "description": "accumulator type differs from element type",
+      "property": "foldr",
+      "comment": "Genericity: folds u8 digits into a u64 that overflows u8, with a function that is neither commutative nor associative.",
+      "input": {
+        "list": [1, 2, 3, 4],
+        "initial": 0,
+        "function": "(acc, digit) -> acc * 10 + digit"
+      },
+      "expected": 4321
+    },
+    {
+      "description": "large list",
+      "property": "foldr",
+      "comment": "A recursive fold overflows the stack here: Zig does not guarantee tail call elimination.",
+      "input": {
+        "list": { "repeat": 1, "count": 1000000 },
+        "initial": 0,
+        "function": "(acc, el) -> acc + el"
+      },
+      "expected": 1000000
+    },
+    {
+      "description": "string",
+      "property": "reverse",
+      "comment": "Genericity: the element type is u8 rather than i32.",
+      "input": { "type": "u8", "list": "stressed" },
+      "expected": "desserts"
+    },
+    {
+      "description": "list of strings is not flattened",
+      "property": "reverse",
+      "comment": "Genericity: the elements are slices, which must be moved whole rather than reversed themselves.",
+      "input": { "type": "[]const u8", "list": ["first", "second", "third"] },
+      "expected": ["third", "second", "first"]
+    }
+  ]
+}

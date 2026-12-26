@@ -846,6 +846,14 @@
         "difficulty": 4
       },
       {
+        "slug": "list-ops",
+        "name": "List Ops",
+        "uuid": "a3a98f16-d104-4dad-bf2f-01d9f4660975",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 4
+      },
+      {
         "slug": "luhn",
         "name": "Luhn",
         "uuid": "ca72ff14-470d-4679-ad36-82ea9d2890bc",
