@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "description": "starts on a leap day",
+      "property": "add",
+      "comment": "No canonical moment or result is in a leap year: catches a day count that adds the leap day to the wrong months of a leap year.",
+      "input": {
+        "moment": "2016-02-29"
+      },
+      "expected": "2047-11-07T01:46:40"
+    },
+    {
+      "description": "arrives on a leap day",
+      "property": "add",
+      "comment": "Catches a conversion from a day count back to a month and day that uses 28 days for every February.",
+      "input": {
+        "moment": "2016-06-22T10:13:20"
+      },
+      "expected": "2048-02-29T12:00:00"
+    },
+    {
+      "description": "arrives in the last second of a leap year",
+      "property": "add",
+      "comment": "Day 366 of a leap year: catches a loop that peels off years using 365 days as its bound (the bug that froze the Zune players on 2008-12-31).",
+      "input": {
+        "moment": "2017-04-24T22:13:19"
+      },
+      "expected": "2048-12-31T23:59:59"
+    },
+    {
+      "description": "2100 is not a leap year",
+      "property": "add",
+      "comment": "Catches a leap year rule that only tests divisibility by 4, which would arrive on the 29th of February.",
+      "input": {
+        "moment": "2068-06-21T22:13:20"
+      },
+      "expected": "2100-03-01T00:00:00"
+    },
+    {
+      "description": "1900 is not a leap year",
+      "property": "add",
+      "comment": "The same century rule on the other side of 1970, where a year-by-year loop that only counts forwards from 1970 fails.",
+      "input": {
+        "moment": "1868-06-21T22:13:20"
+      },
+      "expected": "1900-03-01T00:00:00"
+    },
+    {
+      "description": "arrives before 1970",
+      "property": "add",
+      "comment": "A negative number of seconds since 1970 that is not a whole number of days: catches truncating division and remainder (@divTrunc, @rem) where flooring is needed.",
+      "input": {
+        "moment": "1930-12-12T04:28:30"
+      },
+      "expected": "1962-08-20T06:15:10"
+    },
+    {
+      "description": "arrives in the last second of 1969",
+      "property": "add",
+      "comment": "One second before the epoch is -1: catches truncation towards zero, which would report 1970-01-01.",
+      "input": {
+        "moment": "1938-04-24T22:13:19"
+      },
+      "expected": "1969-12-31T23:59:59"
+    },
+    {
+      "description": "arrives after 32-bit unsigned seconds overflow",
+      "property": "add",
+      "comment": "2^32 seconds after 1970: catches seconds held in a u32 (the canonical results already exceed an i32).",
+      "input": {
+        "moment": "2074-05-31T04:41:36"
+      },
+      "expected": "2106-02-07T06:28:16"
+    },
+    {
+      "description": "starts in year 1",
+      "property": "add",
+      "comment": "Far before 1970: a further check on flooring division and on loops or tables that only cover years near the epoch.",
+      "input": {
+        "moment": "0001-01-01"
+      },
+      "expected": "0032-09-09T01:46:40"
+    }
+  ]
+}

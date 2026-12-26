@@ -999,6 +999,14 @@
         "difficulty": 5
       },
       {
+        "slug": "gigasecond",
+        "name": "Gigasecond",
+        "uuid": "9feb8310-f004-45c6-9442-d394eaee4dd3",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "killer-sudoku-helper",
         "name": "Killer Sudoku Helper",
         "uuid": "7867fffe-c136-455c-bf3c-2cf071282839",
