@@ -1,0 +1,152 @@
+{
+  "cases": [
+    {
+      "description": "input that ends with a newline",
+      "comment": "A solution that splits the input at every newline\nfinds an empty line after the last match.",
+      "property": "tally",
+      "input": {
+        "rows": [
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Devastating Donkeys;Courageous Californians;draw",
+          "Devastating Donkeys;Allegoric Alaskans;win",
+          "Courageous Californians;Blithering Badgers;loss",
+          "Blithering Badgers;Devastating Donkeys;loss",
+          "Allegoric Alaskans;Courageous Californians;win",
+          ""
+        ]
+      },
+      "expected": [
+        "Team                           | MP |  W |  D |  L |  P",
+        "Devastating Donkeys            |  3 |  2 |  1 |  0 |  7",
+        "Allegoric Alaskans             |  3 |  2 |  0 |  1 |  6",
+        "Blithering Badgers             |  3 |  1 |  0 |  2 |  3",
+        "Courageous Californians        |  3 |  0 |  1 |  2 |  1"
+      ]
+    },
+    {
+      "description": "every number is right-aligned in a column of width two",
+      "comment": "In the canonical data only the points reach two digits.\nHere the matches played, wins, draws and losses do too.",
+      "property": "tally",
+      "input": {
+        "rows": [
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;draw",
+          "Blithering Badgers;Allegoric Alaskans;loss",
+          "Blithering Badgers;Allegoric Alaskans;loss",
+          "Blithering Badgers;Allegoric Alaskans;loss",
+          "Blithering Badgers;Allegoric Alaskans;loss",
+          "Blithering Badgers;Allegoric Alaskans;loss"
+        ]
+      },
+      "expected": [
+        "Team                           | MP |  W |  D |  L |  P",
+        "Allegoric Alaskans             | 20 | 10 | 10 |  0 | 40",
+        "Blithering Badgers             | 20 |  0 | 10 | 10 | 10"
+      ]
+    },
+    {
+      "description": "ties between teams whose names start alike",
+      "comment": "The canonical names all differ in their first letter.\nThese differ only after a common prefix, and one name is a prefix of another:\nthis catches a comparison of first letters,\nor of only as many letters as the shorter name has.",
+      "property": "tally",
+      "input": {
+        "rows": [
+          "Blithering Badgers Reserves;Blithering Badgers;draw",
+          "Blithering Bats;Blithering Baboons;draw"
+        ]
+      },
+      "expected": [
+        "Team                           | MP |  W |  D |  L |  P",
+        "Blithering Baboons             |  1 |  0 |  1 |  0 |  1",
+        "Blithering Badgers             |  1 |  0 |  1 |  0 |  1",
+        "Blithering Badgers Reserves    |  1 |  0 |  1 |  0 |  1",
+        "Blithering Bats                |  1 |  0 |  1 |  0 |  1"
+      ]
+    },
+    {
+      "description": "many teams that each play one match",
+      "comment": "Both teams of every match are new.\nThis catches a solution that keeps a pointer to the first team's record\nwhile it adds the second team, which may move the records,\nand a solution with room for only a few teams.",
+      "property": "tally",
+      "input": {
+        "rows": [
+          "Otters;Hares;win",
+          "Wolves;Eagles;draw",
+          "Newts;Bears;loss",
+          "Yaks;Lynxes;win",
+          "Ravens;Foxes;draw",
+          "Zebras;Moles;loss",
+          "Cranes;Ibexes;win",
+          "Seals;Gulls;draw",
+          "Vipers;Koalas;loss",
+          "Ants;Jays;win",
+          "Pumas;Tigers;draw",
+          "Dingoes;Quails;loss",
+          "Uakaris;Xeruses;win"
+        ]
+      },
+      "expected": [
+        "Team                           | MP |  W |  D |  L |  P",
+        "Ants                           |  1 |  1 |  0 |  0 |  3",
+        "Bears                          |  1 |  1 |  0 |  0 |  3",
+        "Cranes                         |  1 |  1 |  0 |  0 |  3",
+        "Koalas                         |  1 |  1 |  0 |  0 |  3",
+        "Moles                          |  1 |  1 |  0 |  0 |  3",
+        "Otters                         |  1 |  1 |  0 |  0 |  3",
+        "Quails                         |  1 |  1 |  0 |  0 |  3",
+        "Uakaris                        |  1 |  1 |  0 |  0 |  3",
+        "Yaks                           |  1 |  1 |  0 |  0 |  3",
+        "Eagles                         |  1 |  0 |  1 |  0 |  1",
+        "Foxes                          |  1 |  0 |  1 |  0 |  1",
+        "Gulls                          |  1 |  0 |  1 |  0 |  1",
+        "Pumas                          |  1 |  0 |  1 |  0 |  1",
+        "Ravens                         |  1 |  0 |  1 |  0 |  1",
+        "Seals                          |  1 |  0 |  1 |  0 |  1",
+        "Tigers                         |  1 |  0 |  1 |  0 |  1",
+        "Wolves                         |  1 |  0 |  1 |  0 |  1",
+        "Dingoes                        |  1 |  0 |  0 |  1 |  0",
+        "Hares                          |  1 |  0 |  0 |  1 |  0",
+        "Ibexes                         |  1 |  0 |  0 |  1 |  0",
+        "Jays                           |  1 |  0 |  0 |  1 |  0",
+        "Lynxes                         |  1 |  0 |  0 |  1 |  0",
+        "Newts                          |  1 |  0 |  0 |  1 |  0",
+        "Vipers                         |  1 |  0 |  0 |  1 |  0",
+        "Xeruses                        |  1 |  0 |  0 |  1 |  0",
+        "Zebras                         |  1 |  0 |  0 |  1 |  0"
+      ]
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "comment": "Fails every allocation in turn:\na solution that returns early without freeing what it already holds\nis reported as a leak.",
+      "property": "tallyAllocationFailures",
+      "input": {
+        "rows": [
+          "Allegoric Alaskans;Blithering Badgers;win",
+          "Devastating Donkeys;Courageous Californians;draw",
+          "Devastating Donkeys;Allegoric Alaskans;win",
+          "Courageous Californians;Blithering Badgers;loss",
+          "Blithering Badgers;Devastating Donkeys;loss",
+          "Allegoric Alaskans;Courageous Californians;win"
+        ]
+      },
+      "expected": [
+        "Team                           | MP |  W |  D |  L |  P",
+        "Devastating Donkeys            |  3 |  2 |  1 |  0 |  7",
+        "Allegoric Alaskans             |  3 |  2 |  0 |  1 |  6",
+        "Blithering Badgers             |  3 |  1 |  0 |  2 |  3",
+        "Courageous Californians        |  3 |  0 |  1 |  2 |  1"
+      ]
+    }
+  ]
+}

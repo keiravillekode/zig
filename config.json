@@ -1167,6 +1167,14 @@
         "difficulty": 6
       },
       {
+        "slug": "tournament",
+        "name": "Tournament",
+        "uuid": "9a9417ac-06b4-41fd-9779-83ae7f74ff53",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "two-bucket",
         "name": "Two Bucket",
         "uuid": "76a612c1-2cff-44f6-903e-9bc7457916f8",
