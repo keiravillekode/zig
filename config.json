@@ -1015,6 +1015,14 @@
         "difficulty": 5
       },
       {
+        "slug": "ledger",
+        "name": "Ledger",
+        "uuid": "dd4454de-dc58-4ca0-a516-34c7def69818",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "meetup",
         "name": "Meetup",
         "uuid": "a625f21c-b468-478a-b23b-1b3fd02fa2a7",

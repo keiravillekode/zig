@@ -1,0 +1,232 @@
+{
+  "cases": [
+    {
+      "description": "digits after a separator are padded with zeros",
+      "comment": "Canonical amounts have no zero after a separator. Catches printing the thousands and the rest as two unpadded numbers, as in `$1,2.03`.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2015-01-01",
+            "description": "Buy laptop",
+            "amountInCents": -100203
+          },
+          {
+            "date": "2015-01-02",
+            "description": "Sell laptop",
+            "amountInCents": 100005
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "01/01/2015 | Buy laptop                |   ($1,002.03)",
+        "01/02/2015 | Sell laptop               |    $1,000.05 "
+      ]
+    },
+    {
+      "description": "amount too wide for its column is not truncated",
+      "comment": "Canonical amounts have at most one separator, and all fit in the 13 columns. Catches inserting a single separator, and truncating the amount to the width of the column.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2015-01-01",
+            "description": "Sell house",
+            "amountInCents": 123456789
+          },
+          {
+            "date": "2015-01-01",
+            "description": "Sell car",
+            "amountInCents": 1234567
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "01/01/2015 | Sell car                  |   $12,345.67 ",
+        "01/01/2015 | Sell house                | $1,234,567.89 "
+      ]
+    },
+    {
+      "description": "most negative amount",
+      "comment": "Catches negating the amount in its own type, which overflows for the most negative 64-bit integer.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2015-01-01",
+            "description": "Bankruptcy",
+            "amountInCents": -9223372036854775808
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "01/01/2015 | Bankruptcy                | ($92,233,720,368,547,758.08)"
+      ]
+    },
+    {
+      "description": "Dutch negative amount smaller than one",
+      "comment": "Catches taking the minus sign from the whole part of the amount, which is zero here.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "nl_NL",
+        "entries": [
+          {
+            "date": "2015-03-12",
+            "description": "Buy gum",
+            "amountInCents": -5
+          }
+        ]
+      },
+      "expected": [
+        "Datum      | Omschrijving              | Verandering  ",
+        "12-03-2015 | Buy gum                   |      $ -0,05 "
+      ]
+    },
+    {
+      "description": "description that exactly fills its column is not truncated",
+      "comment": "The canonical case has a description of 27 characters. Catches an off-by-one in the limit: 25 characters fit, 26 do not.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2015-01-01",
+            "description": "Twenty-five characters ok",
+            "amountInCents": 100
+          },
+          {
+            "date": "2015-01-02",
+            "description": "Twenty-six characters long",
+            "amountInCents": 100
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "01/01/2015 | Twenty-five characters ok |        $1.00 ",
+        "01/02/2015 | Twenty-six characters ... |        $1.00 "
+      ]
+    },
+    {
+      "description": "entries are ordered by year, then month, then day",
+      "comment": "Canonical dates differ only in the day. Catches comparing the dates as they are printed, with the year last, and comparing only some of the three fields.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2016-01-15",
+            "description": "Rent",
+            "amountInCents": -50000
+          },
+          {
+            "date": "2015-12-01",
+            "description": "Rent",
+            "amountInCents": -50000
+          },
+          {
+            "date": "2015-02-28",
+            "description": "Rent",
+            "amountInCents": -50000
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "02/28/2015 | Rent                      |     ($500.00)",
+        "12/01/2015 | Rent                      |     ($500.00)",
+        "01/15/2016 | Rent                      |     ($500.00)"
+      ]
+    },
+    {
+      "description": "date takes precedence over description",
+      "comment": "In the canonical cases the earlier entry also has the smaller description. Catches comparing descriptions before dates.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2015-01-02",
+            "description": "Apples",
+            "amountInCents": -500
+          },
+          {
+            "date": "2015-01-01",
+            "description": "Bananas",
+            "amountInCents": -500
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "01/01/2015 | Bananas                   |       ($5.00)",
+        "01/02/2015 | Apples                    |       ($5.00)"
+      ]
+    },
+    {
+      "description": "description takes precedence over amount",
+      "comment": "In the canonical cases the smaller description also has the smaller amount. Catches comparing amounts before descriptions.",
+      "property": "formatEntries",
+      "input": {
+        "currency": "USD",
+        "locale": "en_US",
+        "entries": [
+          {
+            "date": "2015-01-01",
+            "description": "Bananas",
+            "amountInCents": -500
+          },
+          {
+            "date": "2015-01-01",
+            "description": "Apples",
+            "amountInCents": 500
+          }
+        ]
+      },
+      "expected": [
+        "Date       | Description               | Change       ",
+        "01/01/2015 | Apples                    |        $5.00 ",
+        "01/01/2015 | Bananas                   |       ($5.00)"
+      ]
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "comment": "Fails each allocation in turn. Catches memory that is not freed when a later allocation fails.",
+      "property": "formatEntriesAllocationFailures",
+      "input": {
+        "currency": "EUR",
+        "locale": "nl_NL",
+        "entries": [
+          {
+            "date": "2015-03-12",
+            "description": "Sell present",
+            "amountInCents": 123456
+          },
+          {
+            "date": "2015-03-11",
+            "description": "Buy present",
+            "amountInCents": -12345
+          }
+        ]
+      },
+      "expected": [
+        "Datum      | Omschrijving              | Verandering  ",
+        "11-03-2015 | Buy present               |    € -123,45 ",
+        "12-03-2015 | Sell present              |   € 1.234,56 "
+      ]
+    }
+  ]
+}
