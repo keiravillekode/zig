@@ -1,0 +1,150 @@
+{
+  "cases": [
+    {
+      "description": "Same person",
+      "property": "degreeOfSeparation",
+      "comment": "Catches a search that only recognises the goal when it is reached from a neighbour, and so reports 2 (there and back) or no relationship.",
+      "input": {
+        "familyTree": {
+          "Dalia": [
+            "Olga",
+            "Yassin"
+          ]
+        },
+        "personA": "Olga",
+        "personB": "Olga"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Person who is not in the family tree",
+      "property": "degreeOfSeparation",
+      "comment": "Catches a hash map lookup that assumes that the name is present (`.?` or `unreachable`).",
+      "input": {
+        "familyTree": {
+          "Vera": [
+            "Tomoko"
+          ]
+        },
+        "personA": "Aditi",
+        "personB": "Vera"
+      },
+      "expected": null
+    },
+    {
+      "description": "Two parents of the same child",
+      "property": "degreeOfSeparation",
+      "comment": "No canonical child has two parents: catches storing a single parent per child, and a search for a common ancestor that never walks down through a shared child.",
+      "input": {
+        "familyTree": {
+          "Helena": [
+            "Isla",
+            "Tariq"
+          ],
+          "Isla": [
+            "Uma"
+          ],
+          "Tariq": [
+            "Morphy"
+          ],
+          "Erdős": [
+            "Kevin"
+          ],
+          "Shusaku": [
+            "Kevin"
+          ]
+        },
+        "personA": "Erdős",
+        "personB": "Shusaku"
+      },
+      "expected": 2
+    },
+    {
+      "description": "Large family",
+      "property": "degreeOfSeparation",
+      "comment": "Sixteen siblings are all connected to each other: catches a search that tries every possible route (there are more than 10^12 here) instead of searching breadth-first, and one that only connects each child to the sibling listed next to them (the canonical families have at most two children).",
+      "input": {
+        "familyTree": {
+          "Aiko": [
+            "Bao",
+            "Carlos",
+            "Dalia",
+            "Elias",
+            "Fatima",
+            "Gustavo",
+            "Hassan",
+            "Isla",
+            "Javier",
+            "Khadija",
+            "Liam",
+            "Mina",
+            "Noah",
+            "Olga",
+            "Pedro",
+            "Quynh"
+          ],
+          "Quynh": [
+            "Ravi"
+          ]
+        },
+        "personA": "Bao",
+        "personB": "Ravi"
+      },
+      "expected": 2
+    },
+    {
+      "description": "Family tree that lists the youngest generation first",
+      "property": "degreeOfSeparation",
+      "comment": "Every canonical parent is listed before their children: catches generation numbers that are assigned in a single pass over the list.",
+      "input": {
+        "familyTree": {
+          "Yuki": [
+            "Leila",
+            "Zane"
+          ],
+          "Olga": [
+            "Yuki"
+          ],
+          "Hassan": [
+            "Noah",
+            "Olga"
+          ],
+          "Noah": [
+            "Xiomara"
+          ]
+        },
+        "personA": "Leila",
+        "personB": "Xiomara"
+      },
+      "expected": 4
+    },
+    {
+      "description": "Out of memory",
+      "property": "allocationFailures",
+      "comment": "Makes each allocation fail in turn: catches memory that is leaked or freed twice when an error is returned part-way, and a solution that hides error.OutOfMemory instead of returning it.",
+      "input": {
+        "familyTree": {
+          "Helena": [
+            "Isla",
+            "Tariq"
+          ],
+          "Isla": [
+            "Uma"
+          ],
+          "Tariq": [
+            "Morphy"
+          ],
+          "Erdős": [
+            "Kevin"
+          ],
+          "Shusaku": [
+            "Kevin"
+          ]
+        },
+        "personA": "Morphy",
+        "personB": "Uma"
+      },
+      "expected": 3
+    }
+  ]
+}
