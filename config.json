@@ -1063,6 +1063,14 @@
         "difficulty": 5
       },
       {
+        "slug": "simple-linked-list",
+        "name": "Simple Linked List",
+        "uuid": "3a2cc50b-0fe3-487c-8a9d-9946f71277ba",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "spiral-matrix",
         "name": "Spiral Matrix",
         "uuid": "9d64ac83-82a9-44eb-a9c5-214c034e3ce4",

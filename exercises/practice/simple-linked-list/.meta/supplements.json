@@ -1,0 +1,372 @@
+{
+  "cases": [
+    {
+      "description": "pop",
+      "cases": [
+        {
+          "description": "Can push after the list has been emptied",
+          "property": "list",
+          "comment": "Catches lists that keep a pointer to a node that was freed when the only item was popped.",
+          "input": {
+            "initialValues": [
+              1
+            ],
+            "operations": [
+              {
+                "operation": "pop",
+                "expected": 1
+              },
+              {
+                "operation": "pop",
+                "expected": {
+                  "error": "list is empty"
+                }
+              },
+              {
+                "operation": "count",
+                "expected": 0
+              },
+              {
+                "operation": "push",
+                "value": 2
+              },
+              {
+                "operation": "peek",
+                "expected": 2
+              },
+              {
+                "operation": "count",
+                "expected": 1
+              },
+              {
+                "operation": "toList",
+                "expected": [
+                  2
+                ]
+              }
+            ]
+          },
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "description": "toList",
+      "cases": [
+        {
+          "description": "To list does not change the list",
+          "property": "list",
+          "comment": "Catches a toSlice that empties the list by popping its items.",
+          "input": {
+            "initialValues": [
+              1,
+              2,
+              3
+            ],
+            "operations": [
+              {
+                "operation": "toList",
+                "expected": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "operation": "count",
+                "expected": 3
+              },
+              {
+                "operation": "toList",
+                "expected": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "operation": "pop",
+                "expected": 3
+              }
+            ]
+          },
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "description": "reverse",
+      "cases": [
+        {
+          "description": "Can push and pop after reverse",
+          "property": "list",
+          "comment": "Catches lists that keep a pointer to each end, when reverse updates only one of them: the canonical cases only pop from a reversed list.",
+          "input": {
+            "initialValues": [
+              1,
+              2,
+              3
+            ],
+            "operations": [
+              {
+                "operation": "reverse"
+              },
+              {
+                "operation": "push",
+                "value": 4
+              },
+              {
+                "operation": "count",
+                "expected": 4
+              },
+              {
+                "operation": "toList",
+                "expected": [
+                  3,
+                  2,
+                  1,
+                  4
+                ]
+              },
+              {
+                "operation": "pop",
+                "expected": 4
+              },
+              {
+                "operation": "pop",
+                "expected": 1
+              },
+              {
+                "operation": "peek",
+                "expected": 2
+              }
+            ]
+          },
+          "expected": {}
+        },
+        {
+          "description": "Reverse a long list",
+          "property": "list",
+          "comment": "Catches recursive implementations of reverse or deinit, which overflow the stack (Zig does not guarantee tail call elimination), and a push that walks the whole list.",
+          "input": {
+            "type": "usize",
+            "operations": [
+              {
+                "operation": "pushRange",
+                "range": [
+                  1,
+                  1000000
+                ]
+              },
+              {
+                "operation": "count",
+                "expected": 1000000
+              },
+              {
+                "operation": "reverse"
+              },
+              {
+                "operation": "count",
+                "expected": 1000000
+              },
+              {
+                "operation": "pop",
+                "expected": 1
+              },
+              {
+                "operation": "pop",
+                "expected": 2
+              },
+              {
+                "operation": "reverse"
+              },
+              {
+                "operation": "pop",
+                "expected": 1000000
+              }
+            ]
+          },
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "description": "element types",
+      "cases": [
+        {
+          "description": "List of strings",
+          "property": "list",
+          "comment": "Genericity: the items are slices rather than integers. The list stores the slices, without copying the bytes they point to.",
+          "input": {
+            "type": "[]const u8",
+            "initialValues": [
+              "intro",
+              "verse",
+              "chorus"
+            ],
+            "operations": [
+              {
+                "operation": "peek",
+                "expected": "chorus"
+              },
+              {
+                "operation": "pop",
+                "expected": "chorus"
+              },
+              {
+                "operation": "push",
+                "value": "bridge"
+              },
+              {
+                "operation": "reverse"
+              },
+              {
+                "operation": "toList",
+                "expected": [
+                  "bridge",
+                  "verse",
+                  "intro"
+                ]
+              }
+            ]
+          },
+          "expected": {}
+        },
+        {
+          "description": "List of structs",
+          "property": "list",
+          "comment": "Genericity: the item type is a struct, which has no zero value.",
+          "input": {
+            "type": "Song",
+            "operations": [
+              {
+                "operation": "push",
+                "value": {
+                  "id": 7,
+                  "seconds": 215
+                }
+              },
+              {
+                "operation": "push",
+                "value": {
+                  "id": 3,
+                  "seconds": 187
+                }
+              },
+              {
+                "operation": "count",
+                "expected": 2
+              },
+              {
+                "operation": "pop",
+                "expected": {
+                  "id": 3,
+                  "seconds": 187
+                }
+              },
+              {
+                "operation": "peek",
+                "expected": {
+                  "id": 7,
+                  "seconds": 215
+                }
+              },
+              {
+                "operation": "pop",
+                "expected": {
+                  "id": 7,
+                  "seconds": 215
+                }
+              },
+              {
+                "operation": "pop",
+                "expected": {
+                  "error": "list is empty"
+                }
+              }
+            ]
+          },
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "description": "memory",
+      "cases": [
+        {
+          "description": "Everything is freed when an allocation fails",
+          "property": "list",
+          "comment": "Fails each allocation in turn: a fromSlice that fails part-way must free the nodes it has already made.",
+          "check": "allocation failures",
+          "input": {
+            "initialValues": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "operations": [
+              {
+                "operation": "push",
+                "value": 6
+              },
+              {
+                "operation": "toList",
+                "expected": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            ]
+          },
+          "expected": {}
+        },
+        {
+          "description": "A push that fails leaves the list unchanged",
+          "property": "list",
+          "comment": "Catches a push that counts or links the new item before the allocation of its node has succeeded.",
+          "input": {
+            "initialValues": [
+              1,
+              2
+            ],
+            "operations": [
+              {
+                "operation": "push",
+                "value": 3,
+                "expected": {
+                  "error": "out of memory"
+                }
+              },
+              {
+                "operation": "count",
+                "expected": 2
+              },
+              {
+                "operation": "peek",
+                "expected": 2
+              },
+              {
+                "operation": "toList",
+                "expected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "operation": "pop",
+                "expected": 2
+              }
+            ]
+          },
+          "expected": {}
+        }
+      ]
+    }
+  ]
+}
