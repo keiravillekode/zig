@@ -1071,6 +1071,14 @@
         "difficulty": 5
       },
       {
+        "slug": "swift-scheduling",
+        "name": "Swift Scheduling",
+        "uuid": "629797ba-ac4a-4467-b10c-e9ad1e801deb",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "transpose",
         "name": "Transpose",
         "uuid": "3cad82e8-b201-4f4c-81eb-8239521be255",

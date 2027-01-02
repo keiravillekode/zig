@@ -1,0 +1,240 @@
+{
+  "cases": [
+    {
+      "description": "NOW keeps the minutes and seconds",
+      "property": "deliveryDate",
+      "comment": "Every canonical time is on a whole minute: catches a result that is rebuilt from the date and hour only.",
+      "input": {
+        "meetingStart": "2012-02-13T09:41:27",
+        "description": "NOW"
+      },
+      "expected": "2012-02-13T11:41:27"
+    },
+    {
+      "description": "NOW late in the evening translates to early the next day",
+      "property": "deliveryDate",
+      "comment": "Catches an hour of 24 (or an overflowing u5) where the day has to roll over.",
+      "input": {
+        "meetingStart": "2015-07-14T22:00:00",
+        "description": "NOW"
+      },
+      "expected": "2015-07-15T00:00:00"
+    },
+    {
+      "description": "NOW on the last evening of a year translates to the next year",
+      "property": "deliveryDate",
+      "comment": "Catches day and month rollover that do not carry into the month and the year.",
+      "input": {
+        "meetingStart": "2021-12-31T23:15:30",
+        "description": "NOW"
+      },
+      "expected": "2022-01-01T01:15:30"
+    },
+    {
+      "description": "NOW on the 28th of February in a leap year translates to the leap day",
+      "property": "deliveryDate",
+      "comment": "2000 is a leap year: catches a rule that treats every century year as a common year.",
+      "input": {
+        "meetingStart": "2000-02-28T23:00:00",
+        "description": "NOW"
+      },
+      "expected": "2000-02-29T01:00:00"
+    },
+    {
+      "description": "NOW on the 28th of February in a common year translates to the first of March",
+      "property": "deliveryDate",
+      "comment": "2100 is not a leap year: catches a rule that only tests divisibility by 4.",
+      "input": {
+        "meetingStart": "2100-02-28T23:00:00",
+        "description": "NOW"
+      },
+      "expected": "2100-03-01T01:00:00"
+    },
+    {
+      "description": "ASAP one second before one in the afternoon translates to today at five in the afternoon",
+      "property": "deliveryDate",
+      "comment": "The canonical morning meeting starts before noon: catches a cut-off at 12:00 instead of 13:00.",
+      "input": {
+        "meetingStart": "1999-06-03T12:59:59",
+        "description": "ASAP"
+      },
+      "expected": "1999-06-03T17:00:00"
+    },
+    {
+      "description": "ASAP in the afternoon of the last day of a thirty day month translates to the next month",
+      "property": "deliveryDate",
+      "comment": "Catches 'tomorrow' computed as day + 1 without month rollover, or with 31 days for every month.",
+      "input": {
+        "meetingStart": "2008-04-30T15:20:00",
+        "description": "ASAP"
+      },
+      "expected": "2008-05-01T13:00:00"
+    },
+    {
+      "description": "ASAP in the afternoon of the last day of a year translates to the next year",
+      "property": "deliveryDate",
+      "comment": "Catches month rollover that does not carry into the year.",
+      "input": {
+        "meetingStart": "2008-12-31T13:00:01",
+        "description": "ASAP"
+      },
+      "expected": "2009-01-01T13:00:00"
+    },
+    {
+      "description": "EOW on Thursday at the end of a year translates to Sunday in the next year",
+      "property": "deliveryDate",
+      "comment": "Catches adding days to the day of the month without carrying into the month and the year.",
+      "input": {
+        "meetingStart": "2026-12-31T09:00:00",
+        "description": "EOW"
+      },
+      "expected": "2027-01-03T20:00:00"
+    },
+    {
+      "description": "EOW on Wednesday before 1970",
+      "property": "deliveryDate",
+      "comment": "Every canonical meeting is after 1970: catches a weekday found with truncating remainder (@rem, or % on a negative day count), or through unsigned seconds since 1970.",
+      "input": {
+        "meetingStart": "1969-07-16T13:32:00",
+        "description": "EOW"
+      },
+      "expected": "1969-07-18T17:00:00"
+    },
+    {
+      "description": "EOW on Thursday before 1970",
+      "property": "deliveryDate",
+      "comment": "As above, on the other side of the Wednesday/Thursday boundary, so that a weekday that is one day out in either direction is caught.",
+      "input": {
+        "meetingStart": "1969-07-17T10:00:00",
+        "description": "EOW"
+      },
+      "expected": "1969-07-20T20:00:00"
+    },
+    {
+      "description": "EOW on Thursday just after the missing leap day of 1900",
+      "property": "deliveryDate",
+      "comment": "1900 is not a leap year: a weekday calculation that only tests divisibility by 4 sees a Wednesday.",
+      "input": {
+        "meetingStart": "1900-03-01T08:00:00",
+        "description": "EOW"
+      },
+      "expected": "1900-03-04T20:00:00"
+    },
+    {
+      "description": "EOW on Wednesday just after the missing leap day of 2100",
+      "property": "deliveryDate",
+      "comment": "2100 is not a leap year: a weekday calculation that only tests divisibility by 4 sees a Thursday.",
+      "input": {
+        "meetingStart": "2100-03-03T08:00:00",
+        "description": "EOW"
+      },
+      "expected": "2100-03-05T17:00:00"
+    },
+    {
+      "description": "12M in the eleventh month translates to the first workday of the twelfth month of this year",
+      "property": "deliveryDate",
+      "comment": "The first of December 2024 is a Sunday, which no canonical case has: catches skipping a Sunday by two days, as for a Saturday, or not at all.",
+      "input": {
+        "meetingStart": "2024-11-30T23:59:59",
+        "description": "12M"
+      },
+      "expected": "2024-12-02T08:00:00"
+    },
+    {
+      "description": "invalid description-unknown description",
+      "property": "deliveryDate",
+      "comment": "Catches a final else branch that treats any other text as one of the known descriptions.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "SOON"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-month zero",
+      "property": "deliveryDate",
+      "comment": "Catches a month number that is only checked against its upper bound.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "0M"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-month thirteen",
+      "property": "deliveryDate",
+      "comment": "Catches a month number that is not range checked: as a u4 it is accepted, and gives a 13th month.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "13M"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-month without a number",
+      "property": "deliveryDate",
+      "comment": "Catches slicing off the final letter and parsing, where the empty text is not handled.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "M"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-month with a sign",
+      "property": "deliveryDate",
+      "comment": "std.fmt.parseInt accepts a sign and underscores: catches passing it whatever precedes the M.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "+3M"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-quarter zero",
+      "property": "deliveryDate",
+      "comment": "Catches a quarter number that is only checked against its upper bound.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "Q0"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-quarter five",
+      "property": "deliveryDate",
+      "comment": "Catches a quarter number that is not range checked, and gives a 15th month.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": "Q5"
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    },
+    {
+      "description": "invalid description-empty description",
+      "property": "deliveryDate",
+      "comment": "Catches indexing the first or last character before checking the length.",
+      "input": {
+        "meetingStart": "2012-02-13T09:00:00",
+        "description": ""
+      },
+      "expected": {
+        "error": "invalid description"
+      }
+    }
+  ]
+}
