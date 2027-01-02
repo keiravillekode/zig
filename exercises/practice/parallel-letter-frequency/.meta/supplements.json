@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "description": "ignore the characters next to the letters in ASCII",
+      "property": "calculateFrequencies",
+      "comment": "Catches a range check such as 'A'...'z', or one that is off by one:\n'@' and '[' surround the uppercase letters, '`' and '{' the lowercase ones.",
+      "input": {
+        "texts": [
+          "@[`{",
+          "AZaz",
+          "@A[Z`a{z"
+        ]
+      },
+      "expected": {
+        "a": 4,
+        "z": 4
+      }
+    },
+    {
+      "description": "ignore bytes outside ASCII",
+      "property": "calculateFrequencies",
+      "comment": "Catches a table of 128 counters indexed by the byte, and a narrowing cast of\nthe byte or of a decoded code point, which go out of bounds here.\nNo other test has a byte above 127.",
+      "input": {
+        "texts": [
+          "smørrebrød",
+          "Ünïcödé",
+          "日本語 text",
+          "çà et là"
+        ]
+      },
+      "expected": {
+        "b": 1,
+        "c": 1,
+        "d": 2,
+        "e": 3,
+        "l": 1,
+        "m": 1,
+        "n": 1,
+        "r": 3,
+        "s": 1,
+        "t": 3,
+        "x": 1
+      }
+    },
+    {
+      "description": "a prime number of texts",
+      "property": "calculateFrequencies",
+      "comment": "Catches a fixed number of workers that share out texts.len / workers texts\neach and forget the remainder, and a fixed-size array of tasks or results.",
+      "input": {
+        "texts": [
+          {
+            "text": "z",
+            "copies": 996
+          },
+          "Az"
+        ]
+      },
+      "expected": {
+        "a": 1,
+        "z": 997
+      }
+    },
+    {
+      "description": "many large texts",
+      "property": "calculateFrequencies",
+      "comment": "Catches tasks that add to shared counters without synchronization, and so\nlose counts. These texts are large enough for such tasks to interleave even\non a single CPU core, where they pass the smaller tests.",
+      "input": {
+        "texts": [
+          {
+            "text": "The quick brown fox jumps over the lazy dog. ",
+            "repeat": 50000,
+            "copies": 16
+          }
+        ]
+      },
+      "expected": {
+        "a": 800000,
+        "b": 800000,
+        "c": 800000,
+        "d": 800000,
+        "e": 2400000,
+        "f": 800000,
+        "g": 800000,
+        "h": 1600000,
+        "i": 800000,
+        "j": 800000,
+        "k": 800000,
+        "l": 800000,
+        "m": 800000,
+        "n": 800000,
+        "o": 3200000,
+        "p": 800000,
+        "q": 800000,
+        "r": 1600000,
+        "s": 800000,
+        "t": 1600000,
+        "u": 1600000,
+        "v": 800000,
+        "w": 800000,
+        "x": 800000,
+        "y": 800000,
+        "z": 800000
+      }
+    },
+    {
+      "description": "free all memory when an allocation fails",
+      "property": "calculateFrequenciesAllocationFailures",
+      "comment": "Catches memory that is leaked when a later allocation fails, such as an\narray of results without an errdefer.",
+      "input": {
+        "texts": [
+          "abc",
+          "bcd",
+          "cde",
+          "def",
+          "efg"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "authors": [
+    "keiravillekode"
+  ],
+  "files": {
+    "solution": [
+      "parallel_letter_frequency.zig"
+    ],
+    "test": [
+      "test_parallel_letter_frequency.zig"
+    ],
+    "example": [
+      ".meta/example.zig"
+    ]
+  },
+  "blurb": "Count the frequency of letters in texts using parallel computation."
+}
