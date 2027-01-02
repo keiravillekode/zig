@@ -42,8 +42,9 @@ fn score(hand: []const u8) u24 {
     var distinct: u3 = 0;
     var flush = true;
 
+    // Every card ends with its suit, so the hand ends with the suit of its last card.
+    const suit = hand[hand.len - 1];
     var cards = mem.tokenizeScalar(u8, hand, ' ');
-    const suit = cards.peek().?[cards.peek().?.len - 1];
     for (&ranks) |*rank| {
         const card = cards.next().?;
         rank.* = parseRank(card);
