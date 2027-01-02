@@ -1,0 +1,247 @@
+{
+  "cases": [
+    {
+      "description": "Invalid because X is the largest possible value",
+      "property": "territory",
+      "comment": "Catches bounds checks that overflow or wrap around, such as `x + 1 > width` or a cast to a signed type.",
+      "input": {
+        "board": [
+          "  B  ",
+          " B B ",
+          "B W B",
+          " W W ",
+          "  W  "
+        ],
+        "x": "max",
+        "y": 1
+      },
+      "expected": {
+        "error": "Invalid coordinate"
+      }
+    },
+    {
+      "description": "Invalid because Y is the largest possible value",
+      "property": "territory",
+      "comment": "Catches bounds checks that overflow or wrap around, such as `y + 1 > height` or a cast to a signed type.",
+      "input": {
+        "board": [
+          "  B  ",
+          " B B ",
+          "B W B",
+          " W W ",
+          "  W  "
+        ],
+        "x": 1,
+        "y": "max"
+      },
+      "expected": {
+        "error": "Invalid coordinate"
+      }
+    },
+    {
+      "description": "X can exceed the height of a wide board",
+      "property": "territory",
+      "comment": "Catches solutions that swap x and y, or that compare x with the number of rows.",
+      "input": {
+        "board": [
+          " B   W ",
+          " B   W "
+        ],
+        "x": 6,
+        "y": 1
+      },
+      "expected": {
+        "owner": "WHITE",
+        "territory": [[6, 0], [6, 1]]
+      }
+    },
+    {
+      "description": "Invalid because Y is too high for a wide board",
+      "property": "territory",
+      "comment": "Y is less than the width: catches solutions that compare y with the number of columns.",
+      "input": {
+        "board": [
+          " B   W ",
+          " B   W "
+        ],
+        "x": 1,
+        "y": 2
+      },
+      "expected": {
+        "error": "Invalid coordinate"
+      }
+    },
+    {
+      "description": "Y can exceed the width of a tall board",
+      "property": "territory",
+      "comment": "Catches solutions that swap x and y, or that compare y with the number of columns.",
+      "input": {
+        "board": [
+          " W",
+          "W ",
+          "  ",
+          "B ",
+          " B"
+        ],
+        "x": 0,
+        "y": 4
+      },
+      "expected": {
+        "owner": "BLACK",
+        "territory": [[0, 4]]
+      }
+    },
+    {
+      "description": "Invalid because X is too high for a tall board",
+      "property": "territory",
+      "comment": "X is less than the height: catches solutions that compare x with the number of rows.",
+      "input": {
+        "board": [
+          " W",
+          "W ",
+          "  ",
+          "B ",
+          " B"
+        ],
+        "x": 2,
+        "y": 1
+      },
+      "expected": {
+        "error": "Invalid coordinate"
+      }
+    },
+    {
+      "description": "Winding territory reaches a distant stone",
+      "property": "territory",
+      "comment": "The region runs down, right and up, and only its far end touches the white stone: catches fills that sweep the board once from the top left, or that never move up or left.",
+      "input": {
+        "board": [
+          " B   BW",
+          " B B B ",
+          " B B B ",
+          "   B   "
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "owner": "NONE",
+        "territory": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [5, 3], [6, 1], [6, 2], [6, 3]]
+      }
+    },
+    {
+      "description": "Winding territory is found from its far end",
+      "property": "territory",
+      "comment": "The search must also spread left and up from the starting point.",
+      "input": {
+        "board": [
+          " B   BW",
+          " B B B ",
+          " B B B ",
+          "   B   "
+        ],
+        "x": 6,
+        "y": 3
+      },
+      "expected": {
+        "owner": "NONE",
+        "territory": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [5, 3], [6, 1], [6, 2], [6, 3]]
+      }
+    },
+    {
+      "description": "Territory around which the search can loop",
+      "property": "territory",
+      "comment": "The empty intersections form a block, so each one can be reached along several paths: catches searches that report a point once per path.",
+      "input": {
+        "board": [
+          " WWWW ",
+          "W    W",
+          "W    W",
+          " WWWW ",
+          "  B   "
+        ],
+        "x": 2,
+        "y": 1
+      },
+      "expected": {
+        "owner": "WHITE",
+        "territory": [[1, 1], [1, 2], [2, 1], [2, 2], [3, 1], [3, 2], [4, 1], [4, 2]]
+      }
+    },
+    {
+      "description": "Territory is a single region",
+      "property": "territory",
+      "comment": "Other white territory exists elsewhere on the board: catches solutions that return every point with the same owner.",
+      "input": {
+        "board": [
+          " WWWW ",
+          "W    W",
+          "W    W",
+          " WWWW ",
+          "  B   "
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "owner": "WHITE",
+        "territory": [[0, 0]]
+      }
+    },
+    {
+      "description": "Stones that only touch diagonally do not border a territory",
+      "property": "territory",
+      "comment": "The corner is diagonally next to a black stone, but only white stones are adjacent to it.",
+      "input": {
+        "board": [
+          " W ",
+          "WB ",
+          "   "
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "expected": {
+        "owner": "WHITE",
+        "territory": [[0, 0]]
+      }
+    },
+    {
+      "description": "Winding territory with stones of both colors",
+      "property": "territories",
+      "comment": "The whole region is connected, so none of it belongs to black: catches fills that sweep the board once from the top left.",
+      "input": {
+        "board": [
+          " B   BW",
+          " B B B ",
+          " B B B ",
+          "   B   "
+        ]
+      },
+      "expected": {
+        "territoryBlack": [],
+        "territoryWhite": [],
+        "territoryNone": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [5, 3], [6, 1], [6, 2], [6, 3]]
+      }
+    },
+    {
+      "description": "Several territories for each player",
+      "property": "territories",
+      "comment": "Each player has several separate territories: catches solutions that keep only one region per player.",
+      "input": {
+        "board": [
+          " WWWW  B ",
+          "W    WB B",
+          "W    W B ",
+          "BWWWW   W",
+          " B     W "
+        ]
+      },
+      "expected": {
+        "territoryBlack": [[0, 4], [7, 1], [8, 0]],
+        "territoryWhite": [[0, 0], [1, 1], [1, 2], [2, 1], [2, 2], [3, 1], [3, 2], [4, 1], [4, 2], [8, 4]],
+        "territoryNone": [[2, 4], [3, 4], [4, 4], [5, 0], [5, 3], [5, 4], [6, 0], [6, 2], [6, 3], [6, 4], [7, 3], [8, 2]]
+      }
+    }
+  ]
+}

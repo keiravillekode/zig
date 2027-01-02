@@ -1135,6 +1135,14 @@
         "difficulty": 6
       },
       {
+        "slug": "go-counting",
+        "name": "Go Counting",
+        "uuid": "601bbbea-6386-4415-b4ec-877a5139eb20",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "piecing-it-together",
         "name": "Piecing It Together",
         "uuid": "6e8760d1-f231-42b8-a6ad-ac9cd36528d9",
