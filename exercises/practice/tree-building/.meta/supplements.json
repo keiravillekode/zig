@@ -1,0 +1,175 @@
+{
+  "cases": [
+    {
+      "description": "duplicate id hides a missing id",
+      "property": "buildTree",
+      "comment": [
+        "The highest id is `records.len - 1`, but id 1 is missing.",
+        "This catches solutions that only check the highest id, or the number of records."
+      ],
+      "input": {
+        "records": [
+          {
+            "recordId": 0,
+            "parentId": 0
+          },
+          {
+            "recordId": 2,
+            "parentId": 0
+          },
+          {
+            "recordId": 2,
+            "parentId": 0
+          }
+        ]
+      },
+      "expected": {
+        "error": "record id is invalid or out of order"
+      }
+    },
+    {
+      "description": "record id far out of range",
+      "property": "buildTree",
+      "comment": [
+        "This catches solutions that compute `highest_id + 1`, which overflows,",
+        "or that allocate a table as large as the highest id."
+      ],
+      "input": {
+        "records": [
+          {
+            "recordId": 0,
+            "parentId": 0
+          },
+          {
+            "recordId": "maxInt",
+            "parentId": 0
+          }
+        ]
+      },
+      "expected": {
+        "error": "record id is invalid or out of order"
+      }
+    },
+    {
+      "description": "parent id out of range",
+      "property": "buildTree",
+      "comment": [
+        "This catches solutions that look up the parent node before validating the parent id."
+      ],
+      "input": {
+        "records": [
+          {
+            "recordId": 0,
+            "parentId": 0
+          },
+          {
+            "recordId": 1,
+            "parentId": 0
+          },
+          {
+            "recordId": 2,
+            "parentId": 7
+          }
+        ]
+      },
+      "expected": {
+        "error": "node parent_id should be smaller than its record_id"
+      }
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "property": "allocationFailures",
+      "comment": [
+        "This makes each allocation fail in turn, and expects `error.OutOfMemory` without a leak.",
+        "This catches a missing `errdefer` for the part of the tree that is already built."
+      ],
+      "input": {
+        "records": [
+          {
+            "recordId": 5,
+            "parentId": 2
+          },
+          {
+            "recordId": 3,
+            "parentId": 2
+          },
+          {
+            "recordId": 2,
+            "parentId": 0
+          },
+          {
+            "recordId": 4,
+            "parentId": 1
+          },
+          {
+            "recordId": 1,
+            "parentId": 0
+          },
+          {
+            "recordId": 0,
+            "parentId": 0
+          },
+          {
+            "recordId": 6,
+            "parentId": 2
+          }
+        ]
+      },
+      "expected": {
+        "node": {
+          "id": 0,
+          "children": [
+            {
+              "recordId": 1,
+              "children": [
+                {
+                  "recordId": 4
+                }
+              ]
+            },
+            {
+              "recordId": 2,
+              "children": [
+                {
+                  "recordId": 3
+                },
+                {
+                  "recordId": 5
+                },
+                {
+                  "recordId": 6
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "large binary tree",
+      "property": "largeTree",
+      "comment": [
+        "A solution that searches the records for each id, or for each parent, takes quadratic time.",
+        "It is visibly slow here, whereas a linear time solution is instant."
+      ],
+      "input": {
+        "shape": "binary",
+        "count": 10000
+      },
+      "expected": {}
+    },
+    {
+      "description": "large tree where every node is a child of the root",
+      "property": "largeTree",
+      "comment": [
+        "A solution that copies or sorts the children of a node for each child it adds",
+        "takes quadratic time, and is visibly slow here."
+      ],
+      "input": {
+        "shape": "star",
+        "count": 10000
+      },
+      "expected": {}
+    }
+  ]
+}

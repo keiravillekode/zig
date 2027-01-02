@@ -1167,6 +1167,14 @@
         "difficulty": 6
       },
       {
+        "slug": "tree-building",
+        "name": "Tree Building",
+        "uuid": "b47475c3-c3e9-4f46-aba1-f4cabdc95281",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "two-bucket",
         "name": "Two Bucket",
         "uuid": "76a612c1-2cff-44f6-903e-9bc7457916f8",
