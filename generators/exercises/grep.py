@@ -60,6 +60,7 @@ def _lines(lines):
 def _header():
     out = [
         'const grep = @import("grep.zig").grep;\n',
+        'const Flags = @import("grep.zig").Flags;\n',
         "const Dir = std.Io.Dir;\n",
         "const io = testing.io;\n\n",
     ]
@@ -77,9 +78,10 @@ def _header():
     allocator: std.mem.Allocator,
     dir: Dir,
     pattern: []const u8,
+    flags: Flags,
     files: []const []const u8,
 ) anyerror!void {
-    const actual = grep(allocator, io, dir, pattern, .{ .line_numbers = true }, files) catch |err| switch (err) {
+    const actual = grep(allocator, io, dir, pattern, flags, files) catch |err| switch (err) {
         // A `std.Io.Writer.Allocating` reports allocation failure as `error.WriteFailed`.
         error.WriteFailed => return error.OutOfMemory,
         else => return err,
@@ -142,7 +144,7 @@ def gen_case(case):
             "    try testing.checkAllAllocationFailures(\n"
             "        testing.allocator,\n"
             "        grepTestFn,\n"
-            f"        .{{ tmp.dir, {pattern}, {files} }},\n"
+            f"        .{{ tmp.dir, {pattern}, @as(Flags, {flags}), {files} }},\n"
             "    );\n"
         )
 

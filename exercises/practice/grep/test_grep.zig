@@ -2,6 +2,7 @@ const std = @import("std");
 const testing = std.testing;
 
 const grep = @import("grep.zig").grep;
+const Flags = @import("grep.zig").Flags;
 const Dir = std.Io.Dir;
 const io = testing.io;
 
@@ -51,9 +52,10 @@ fn grepTestFn(
     allocator: std.mem.Allocator,
     dir: Dir,
     pattern: []const u8,
+    flags: Flags,
     files: []const []const u8,
 ) anyerror!void {
-    const actual = grep(allocator, io, dir, pattern, .{ .line_numbers = true }, files) catch |err| switch (err) {
+    const actual = grep(allocator, io, dir, pattern, flags, files) catch |err| switch (err) {
         // A `std.Io.Writer.Allocating` reports allocation failure as `error.WriteFailed`.
         error.WriteFailed => return error.OutOfMemory,
         else => return err,
@@ -503,6 +505,6 @@ test "No memory is leaked when an allocation fails" {
     try testing.checkAllAllocationFailures(
         testing.allocator,
         grepTestFn,
-        .{ tmp.dir, "that", &.{ "iliad.txt", "midsummer-night.txt", "paradise-lost.txt" } },
+        .{ tmp.dir, "that", @as(Flags, .{ .line_numbers = true }), &.{ "iliad.txt", "midsummer-night.txt", "paradise-lost.txt" } },
     );
 }
