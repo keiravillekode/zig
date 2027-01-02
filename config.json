@@ -1207,6 +1207,14 @@
         "difficulty": 7
       },
       {
+        "slug": "sgf-parsing",
+        "name": "SGF Parsing",
+        "uuid": "40486301-94f5-44d5-a28e-71c535c48b36",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 7
+      },
+      {
         "slug": "wordy",
         "name": "Wordy",
         "uuid": "5b48be8f-3aff-4d67-a774-51c3a5aa1d66",

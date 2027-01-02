@@ -1,0 +1,436 @@
+{
+  "cases": [
+    {
+      "description": "keys with several letters, and a sequence of three nodes",
+      "property": "parse",
+      "comment": [
+        "Every canonical key is a single letter, and no canonical sequence has more than two nodes.",
+        "This catches solutions that read one character as the key,",
+        "and solutions that attach every later node to the root."
+      ],
+      "input": {
+        "encoded": "(;FF[4]C[root]SZ[19];B[aa];W[ab])"
+      },
+      "expected": {
+        "properties": {
+          "FF": [
+            "4"
+          ],
+          "C": [
+            "root"
+          ],
+          "SZ": [
+            "19"
+          ]
+        },
+        "children": [
+          {
+            "properties": {
+              "B": [
+                "aa"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ab"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "variations that are sequences of nodes",
+      "property": "parse",
+      "comment": [
+        "This catches solutions that keep only the first node of each variation."
+      ],
+      "input": {
+        "encoded": "(;FF[4](;B[aa];W[ab])(;B[dd];W[ee]))"
+      },
+      "expected": {
+        "properties": {
+          "FF": [
+            "4"
+          ]
+        },
+        "children": [
+          {
+            "properties": {
+              "B": [
+                "aa"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ab"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "properties": {
+              "B": [
+                "dd"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ee"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "variations within variations",
+      "property": "parse",
+      "comment": [
+        "The second child of the root comes after a nested tree has been closed.",
+        "This catches solutions that lose track of the enclosing tree."
+      ],
+      "input": {
+        "encoded": "(;A[a](;B[b];C[c](;D[d])(;E[e];F[f]))(;G[g]))"
+      },
+      "expected": {
+        "properties": {
+          "A": [
+            "a"
+          ]
+        },
+        "children": [
+          {
+            "properties": {
+              "B": [
+                "b"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "C": [
+                    "c"
+                  ]
+                },
+                "children": [
+                  {
+                    "properties": {
+                      "D": [
+                        "d"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "properties": {
+                      "E": [
+                        "e"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "properties": {
+                          "F": [
+                            "f"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "properties": {
+              "G": [
+                "g"
+              ]
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "description": "empty property values",
+      "property": "parse",
+      "comment": [
+        "This catches solutions that skip a value of length zero, or that expect a character before the `]`."
+      ],
+      "input": {
+        "encoded": "(;A[][b][]C[])"
+      },
+      "expected": {
+        "properties": {
+          "A": [
+            "",
+            "b",
+            ""
+          ],
+          "C": [
+            ""
+          ]
+        },
+        "children": []
+      }
+    },
+    {
+      "description": "within property values, other whitespace characters are converted to spaces",
+      "property": "parse",
+      "comment": [
+        "A vertical tab and a form feed, then an escaped vertical tab.",
+        "This catches solutions that convert only tabs."
+      ],
+      "input": {
+        "encoded": "(;A[a\u000bb\fc\\\u000bd])"
+      },
+      "expected": {
+        "properties": {
+          "A": [
+            "a b c d"
+          ]
+        },
+        "children": []
+      }
+    },
+    {
+      "description": "tree does not refer to the input",
+      "property": "parseOwned",
+      "comment": [
+        "The test overwrites the input before it looks at the tree.",
+        "This catches solutions whose keys or values are slices of the input."
+      ],
+      "input": {
+        "encoded": "(;FF[4](;B[aa];W[ab])(;B[dd];W[ee]))"
+      },
+      "expected": {
+        "properties": {
+          "FF": [
+            "4"
+          ]
+        },
+        "children": [
+          {
+            "properties": {
+              "B": [
+                "aa"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ab"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "properties": {
+              "B": [
+                "dd"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ee"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "opening parenthesis only",
+      "property": "parse",
+      "comment": [
+        "The input is cut short here and in the next tests.",
+        "This catches solutions that read past the end of the input."
+      ],
+      "input": {
+        "encoded": "("
+      },
+      "expected": {
+        "error": "tree with no nodes"
+      }
+    },
+    {
+      "description": "input ends after a node",
+      "property": "parse",
+      "input": {
+        "encoded": "(;"
+      },
+      "expected": {
+        "error": "tree not closed"
+      }
+    },
+    {
+      "description": "input ends after a key",
+      "property": "parse",
+      "input": {
+        "encoded": "(;AB"
+      },
+      "expected": {
+        "error": "properties without delimiter"
+      }
+    },
+    {
+      "description": "input ends within a value",
+      "property": "parse",
+      "input": {
+        "encoded": "(;A[b];C[d"
+      },
+      "expected": {
+        "error": "value not closed"
+      }
+    },
+    {
+      "description": "input ends after an escape character",
+      "property": "parse",
+      "comment": [
+        "This catches solutions that read the character after a `\\` without checking that there is one."
+      ],
+      "input": {
+        "encoded": "(;A[b\\"
+      },
+      "expected": {
+        "error": "value not closed"
+      }
+    },
+    {
+      "description": "input ends before a variation is closed",
+      "property": "parse",
+      "comment": [
+        "The error is found after several nodes have been built.",
+        "This catches solutions that leak the nodes, keys or values they built before the error."
+      ],
+      "input": {
+        "encoded": "(;A[b][c];D[e](;F[g])(;H[i];J[k]"
+      },
+      "expected": {
+        "error": "tree not closed"
+      }
+    },
+    {
+      "description": "lowercase property in a later variation",
+      "property": "parse",
+      "comment": [
+        "This catches solutions that leak what they built before the error,",
+        "and solutions that check only the first key."
+      ],
+      "input": {
+        "encoded": "(;A[b][c];D[e](;F[g])(;H[i];j[k]))"
+      },
+      "expected": {
+        "error": "property must be in uppercase"
+      }
+    },
+    {
+      "description": "variation with no nodes",
+      "property": "parse",
+      "comment": [
+        "This catches solutions that check for a missing node only in the outermost tree."
+      ],
+      "input": {
+        "encoded": "(;A[b](;C[d])())"
+      },
+      "expected": {
+        "error": "tree with no nodes"
+      }
+    },
+    {
+      "description": "data after the tree",
+      "property": "parse",
+      "comment": [
+        "This catches solutions that stop at the closing parenthesis and ignore the rest of the input."
+      ],
+      "input": {
+        "encoded": "(;A[b]);C[d]"
+      },
+      "expected": {
+        "error": "trailing data"
+      }
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "property": "allocationFailures",
+      "comment": [
+        "This makes each allocation fail in turn, and expects `error.OutOfMemory` without a leak."
+      ],
+      "input": {
+        "encoded": "(;FF[4]AB[aa][ab](;B[a\\]];W[ab])(;B[dd];W[ee]))"
+      },
+      "expected": {
+        "properties": {
+          "FF": [
+            "4"
+          ],
+          "AB": [
+            "aa",
+            "ab"
+          ]
+        },
+        "children": [
+          {
+            "properties": {
+              "B": [
+                "a]"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ab"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "properties": {
+              "B": [
+                "dd"
+              ]
+            },
+            "children": [
+              {
+                "properties": {
+                  "W": [
+                    "ee"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

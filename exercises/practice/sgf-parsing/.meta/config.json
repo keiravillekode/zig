@@ -1,0 +1,17 @@
+{
+  "authors": [
+    "keiravillekode"
+  ],
+  "files": {
+    "solution": [
+      "sgf_parsing.zig"
+    ],
+    "test": [
+      "test_sgf_parsing.zig"
+    ],
+    "example": [
+      ".meta/example.zig"
+    ]
+  },
+  "blurb": "Parsing a Smart Game Format string."
+}
