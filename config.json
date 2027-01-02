@@ -1087,6 +1087,14 @@
         "difficulty": 5
       },
       {
+        "slug": "word-search",
+        "name": "Word Search",
+        "uuid": "94293a14-fe00-4ae0-ac36-df300ce6d130",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "baffling-birthdays",
         "name": "Baffling Birthdays",
         "uuid": "0a8a7cea-c9f9-44ad-afb8-0aeeaf2ed3be",

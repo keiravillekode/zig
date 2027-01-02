@@ -1,0 +1,294 @@
+{
+  "cases": [
+    {
+      "description": "Should locate a word after a false start",
+      "property": "search",
+      "comment": "The canonical words never begin again part-way through a failed match. Catches a matcher that reads each line once and starts again from nothing when a letter does not fit: here it would give up on `coco` at the third `c` and miss the word that begins at column 3.",
+      "input": {
+        "grid": [
+          "cococoa"
+        ],
+        "wordsToSearchFor": [
+          "cocoa"
+        ]
+      },
+      "expected": {
+        "cocoa": {
+          "start": {
+            "column": 3,
+            "row": 1
+          },
+          "end": {
+            "column": 7,
+            "row": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words that span the whole grid",
+      "property": "search",
+      "comment": "One word in each of the eight directions, each of which touches two opposite edges. Catches an off-by-one bounds check that rejects a word that ends in the last column or in the first row: the canonical words only end at the left and bottom edges.",
+      "input": {
+        "grid": [
+          "abc",
+          "def",
+          "ghi"
+        ],
+        "wordsToSearchFor": [
+          "abc",
+          "cba",
+          "adg",
+          "gda",
+          "aei",
+          "iea",
+          "ceg",
+          "gec"
+        ]
+      },
+      "expected": {
+        "abc": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 3,
+            "row": 1
+          }
+        },
+        "cba": {
+          "start": {
+            "column": 3,
+            "row": 1
+          },
+          "end": {
+            "column": 1,
+            "row": 1
+          }
+        },
+        "adg": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        "gda": {
+          "start": {
+            "column": 1,
+            "row": 3
+          },
+          "end": {
+            "column": 1,
+            "row": 1
+          }
+        },
+        "aei": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 3,
+            "row": 3
+          }
+        },
+        "iea": {
+          "start": {
+            "column": 3,
+            "row": 3
+          },
+          "end": {
+            "column": 1,
+            "row": 1
+          }
+        },
+        "ceg": {
+          "start": {
+            "column": 3,
+            "row": 1
+          },
+          "end": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        "gec": {
+          "start": {
+            "column": 1,
+            "row": 3
+          },
+          "end": {
+            "column": 3,
+            "row": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "Should not wrap around diagonally to find a word",
+      "property": "search",
+      "comment": "The canonical data only tests wrapping along a row or a column. Catches a solution that numbers the squares 0, 1, 2... and steps by `width + 1` or `width - 1` without checking that it stays on the diagonal: z, i, g are 4 squares apart, and a, b, d are 2 squares apart.",
+      "input": {
+        "grid": [
+          "azb",
+          "cdi",
+          "efh",
+          "gjk"
+        ],
+        "wordsToSearchFor": [
+          "zig",
+          "abd"
+        ]
+      },
+      "expected": {
+        "zig": null,
+        "abd": null
+      }
+    },
+    {
+      "description": "Should fail to locate a word in an empty grid",
+      "property": "search",
+      "comment": "Catches taking the width from `grid[0]`, which panics when there are no rows.",
+      "input": {
+        "grid": [],
+        "wordsToSearchFor": [
+          "zig"
+        ]
+      },
+      "expected": {
+        "zig": null
+      }
+    },
+    {
+      "description": "Should locate words made of Unicode code points",
+      "property": "search",
+      "comment": "`search` is generic: these letters are `u21` code points, each of which is three bytes of UTF-8, so a solution that only handles `u8` does not compile.",
+      "input": {
+        "type": "u21",
+        "grid": [
+          "さくら",
+          "かめい",
+          "なつぬ"
+        ],
+        "wordsToSearchFor": [
+          "さくら",
+          "さかな",
+          "さめ",
+          "いぬ",
+          "つめ",
+          "ねこ"
+        ]
+      },
+      "expected": {
+        "さくら": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 3,
+            "row": 1
+          }
+        },
+        "さかな": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        "さめ": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 2,
+            "row": 2
+          }
+        },
+        "いぬ": {
+          "start": {
+            "column": 3,
+            "row": 2
+          },
+          "end": {
+            "column": 3,
+            "row": 3
+          }
+        },
+        "つめ": {
+          "start": {
+            "column": 2,
+            "row": 3
+          },
+          "end": {
+            "column": 2,
+            "row": 2
+          }
+        },
+        "ねこ": null
+      }
+    },
+    {
+      "description": "Should locate words made of enum values",
+      "property": "search",
+      "comment": "`search` is generic: an enum has no arithmetic and no character code, so a solution that converts letters to integers or calls `std.mem.eql(u8, ...)` does not compile.",
+      "input": {
+        "type": "Gem",
+        "grid": [
+          "rdte",
+          "sers",
+          "tdsr"
+        ],
+        "wordsToSearchFor": [
+          "erd",
+          "rse",
+          "sdt",
+          "ttt"
+        ]
+      },
+      "expected": {
+        "erd": {
+          "start": {
+            "column": 4,
+            "row": 1
+          },
+          "end": {
+            "column": 2,
+            "row": 3
+          }
+        },
+        "rse": {
+          "start": {
+            "column": 4,
+            "row": 3
+          },
+          "end": {
+            "column": 4,
+            "row": 1
+          }
+        },
+        "sdt": {
+          "start": {
+            "column": 3,
+            "row": 3
+          },
+          "end": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        "ttt": null
+      }
+    }
+  ]
+}
