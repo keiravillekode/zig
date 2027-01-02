@@ -999,6 +999,14 @@
         "difficulty": 5
       },
       {
+        "slug": "grade-school",
+        "name": "Grade School",
+        "uuid": "f9c81d9d-0263-4c56-af15-da9b0f5f8b0b",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "killer-sudoku-helper",
         "name": "Killer Sudoku Helper",
         "uuid": "7867fffe-c136-455c-bf3c-2cf071282839",

@@ -1,0 +1,181 @@
+{
+  "cases": [
+    {
+      "description": "A name that is a prefix of another name is sorted first",
+      "property": "roster",
+      "comment": "Catches a name comparison that stops at the first letter, or at the length of the shorter name.",
+      "input": {
+        "students": [
+          [
+            "Alexa",
+            4
+          ],
+          [
+            "Al",
+            4
+          ],
+          [
+            "Alex",
+            4
+          ],
+          [
+            "Alec",
+            4
+          ]
+        ]
+      },
+      "expected": [
+        "Al",
+        "Alec",
+        "Alex",
+        "Alexa"
+      ]
+    },
+    {
+      "description": "Grades are sorted numerically and are not limited to a small range",
+      "property": "roster",
+      "comment": "Catches a fixed-size table indexed by grade.",
+      "input": {
+        "students": [
+          [
+            "Kyle",
+            10
+          ],
+          [
+            "Nora",
+            4000000000
+          ],
+          [
+            "Omar",
+            9
+          ],
+          [
+            "Ida",
+            0
+          ],
+          [
+            "Lena",
+            100
+          ]
+        ]
+      },
+      "expected": [
+        "Ida",
+        "Omar",
+        "Kyle",
+        "Lena",
+        "Nora"
+      ]
+    },
+    {
+      "description": "The school keeps its own copy of each name",
+      "property": "addFromReusedBuffer",
+      "comment": "Catches a school that stores the caller's slice instead of copying the name.",
+      "input": {
+        "students": [
+          [
+            "Priya",
+            6
+          ],
+          [
+            "Dan",
+            6
+          ],
+          [
+            "Priya",
+            5
+          ],
+          [
+            "Mo",
+            5
+          ]
+        ]
+      },
+      "expected": {
+        "added": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "roster": [
+          "Mo",
+          "Dan",
+          "Priya"
+        ]
+      }
+    },
+    {
+      "description": "Two schools do not share students",
+      "property": "independentSchools",
+      "comment": "Catches a roster kept in a global variable instead of in the School.",
+      "input": {
+        "first": [
+          [
+            "Hana",
+            2
+          ],
+          [
+            "Gus",
+            1
+          ]
+        ],
+        "second": [
+          [
+            "Hana",
+            1
+          ],
+          [
+            "Ravi",
+            1
+          ]
+        ]
+      },
+      "expected": {
+        "first": [
+          "Gus",
+          "Hana"
+        ],
+        "second": [
+          "Hana",
+          "Ravi"
+        ]
+      }
+    },
+    {
+      "description": "No memory is leaked when an allocation fails",
+      "property": "allocationFailures",
+      "comment": "Catches a copied name or a partly built roster that is not freed when a later allocation fails.",
+      "input": {
+        "students": [
+          [
+            "Peter",
+            2
+          ],
+          [
+            "Anna",
+            1
+          ],
+          [
+            "Peter",
+            1
+          ],
+          [
+            "Zoe",
+            2
+          ],
+          [
+            "Alex",
+            2
+          ]
+        ]
+      },
+      "expected": [
+        "Anna",
+        "Alex",
+        "Peter",
+        "Zoe"
+      ]
+    }
+  ]
+}
