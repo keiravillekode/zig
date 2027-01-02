@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "description": "Cannot deposit zero",
+      "property": "bankAccount",
+      "comment": "Catches an amount check that only rejects negative amounts.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "deposit",
+            "amount": 0
+          }
+        ]
+      },
+      "expected": {
+        "error": "amount must be greater than 0"
+      }
+    },
+    {
+      "description": "Cannot withdraw zero",
+      "property": "bankAccount",
+      "comment": "Catches an amount check that only rejects negative amounts.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "deposit",
+            "amount": 100
+          },
+          {
+            "operation": "withdraw",
+            "amount": 0
+          }
+        ]
+      },
+      "expected": {
+        "error": "amount must be greater than 0"
+      }
+    },
+    {
+      "description": "Balance is unchanged by a rejected withdrawal",
+      "property": "bankAccount",
+      "comment": "Catches a withdrawal that subtracts the amount before it checks the balance,\nand a check that lets the balance go one below zero.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "deposit",
+            "amount": 25
+          },
+          {
+            "operation": "withdraw",
+            "amount": 26,
+            "expected": {
+              "error": "amount must be less than balance"
+            }
+          },
+          {
+            "operation": "balance"
+          }
+        ]
+      },
+      "expected": 25
+    },
+    {
+      "description": "Cannot deposit more than the balance can hold",
+      "property": "bankAccount",
+      "comment": "Catches an unchecked addition, which overflows at the upper bound of the balance type.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "deposit",
+            "amount": 9223372036854775807
+          },
+          {
+            "operation": "deposit",
+            "amount": 1,
+            "expected": {
+              "error": "balance overflow"
+            }
+          },
+          {
+            "operation": "balance"
+          }
+        ]
+      },
+      "expected": 9223372036854775807
+    },
+    {
+      "description": "Cannot withdraw the most negative amount",
+      "property": "bankAccount",
+      "comment": "Catches negating the amount, or subtracting it from the balance, before\nchecking its sign: both overflow.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "deposit",
+            "amount": 100
+          },
+          {
+            "operation": "withdraw",
+            "amount": -9223372036854775808
+          }
+        ]
+      },
+      "expected": {
+        "error": "amount must be greater than 0"
+      }
+    },
+    {
+      "description": "Concurrent deposits are all counted",
+      "property": "bankAccount",
+      "comment": "Catches an unsynchronised read-modify-write of the balance: deposits from\ndifferent threads overwrite each other, and the total comes up short.\nThe threads of the canonical concurrent test finish too quickly to overlap much.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "concurrentDeposits",
+            "number": 200000,
+            "amount": 3
+          },
+          {
+            "operation": "balance"
+          }
+        ]
+      },
+      "expected": 4800000
+    },
+    {
+      "description": "Concurrent withdrawals cannot overdraw the account",
+      "property": "bankAccount",
+      "comment": "Catches a balance that is updated atomically but checked separately: two\nthreads both see the last unit of money, and both withdraw it.\nThe threads pass a single unit of money around, so they race for it again\nand again, and no two of them may hold it at once.",
+      "input": {
+        "operations": [
+          {
+            "operation": "open"
+          },
+          {
+            "operation": "deposit",
+            "amount": 1
+          },
+          {
+            "operation": "concurrentWithdrawalsAndDeposits",
+            "number": 100000,
+            "amount": 1
+          },
+          {
+            "operation": "balance"
+          }
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

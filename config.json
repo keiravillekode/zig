@@ -983,6 +983,14 @@
         "difficulty": 5
       },
       {
+        "slug": "bank-account",
+        "name": "Bank Account",
+        "uuid": "56de8017-e173-4df8-b185-2f70aee0439e",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "complex-numbers",
         "name": "Complex Numbers",
         "uuid": "d79f6456-1d43-4cc7-a588-6870117e8135",
