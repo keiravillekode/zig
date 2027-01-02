@@ -1,0 +1,410 @@
+{
+  "cases": [
+    {
+      "description": "added user is listed afterwards",
+      "property": "requests",
+      "comment": "Catches solutions that build the response to `/add` without storing the new user.",
+      "input": {
+        "database": {"users": []},
+        "requests": [
+          {
+            "method": "post",
+            "url": "/add",
+            "payload": {"user": "Adam"},
+            "expected": {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "expected": {"users": [{"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}]}
+          }
+        ]
+      }
+    },
+    {
+      "description": "all users are listed sorted by name",
+      "property": "requests",
+      "comment": "Catches solutions that list the users in the order in which they were added.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Chuck", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/add",
+            "payload": {"user": "Bob"},
+            "expected": {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0}
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+                {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0},
+                {"name": "Chuck", "owes": {}, "owed_by": {}, "balance": 0.0}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "requested users are listed sorted by name",
+      "property": "requests",
+      "comment": "Catches solutions that list the users in the order of the payload.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Chuck", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "get",
+            "url": "/users",
+            "payload": {"users": ["Chuck", "Adam"]},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+                {"name": "Chuck", "owes": {}, "owed_by": {}, "balance": 0.0}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "loan is remembered",
+      "property": "requests",
+      "comment": "Catches solutions that build the response to `/iou` without storing the loan,\nand solutions that store it for only one of the two users.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Chuck", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Chuck", "borrower": "Adam", "amount": 5.25},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Chuck": 5.25}, "owed_by": {}, "balance": -5.25},
+                {"name": "Chuck", "owes": {}, "owed_by": {"Adam": 5.25}, "balance": 5.25}
+              ]
+            }
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Chuck": 5.25}, "owed_by": {}, "balance": -5.25},
+                {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0},
+                {"name": "Chuck", "owes": {}, "owed_by": {"Adam": 5.25}, "balance": 5.25}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "amount is not truncated to a lower cent",
+      "property": "requests",
+      "comment": "Catches solutions that convert an amount to cents by truncating:\n0.29 * 100 is 28.999999999999996 in floating point, which truncates to 28 cents.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Adam", "borrower": "Bob", "amount": 0.29},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {}, "owed_by": {"Bob": 0.29}, "balance": 0.29},
+                {"name": "Bob", "owes": {"Adam": 0.29}, "owed_by": {}, "balance": -0.29}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "small loans cancel a debt exactly",
+      "property": "requests",
+      "comment": "Catches solutions that add up amounts in floating point: 0.3 - 0.1 - 0.2 is not zero,\nso a debt of a tiny fraction of a cent would remain instead of the debt disappearing.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {"Bob": 0.3}, "owed_by": {}, "balance": -0.3},
+            {"name": "Bob", "owes": {}, "owed_by": {"Adam": 0.3}, "balance": 0.3}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Adam", "borrower": "Bob", "amount": 0.1},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Bob": 0.2}, "owed_by": {}, "balance": -0.2},
+                {"name": "Bob", "owes": {}, "owed_by": {"Adam": 0.2}, "balance": 0.2}
+              ]
+            }
+          },
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Adam", "borrower": "Bob", "amount": 0.2},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+                {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "names are escaped in JSON",
+      "property": "requests",
+      "comment": "Catches solutions that write names into the response without JSON string escaping.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/add",
+            "payload": {"user": "Robert \"Bob\" O'Neil \\ Sons"},
+            "expected": {"name": "Robert \"Bob\" O'Neil \\ Sons", "owes": {}, "owed_by": {}, "balance": 0.0}
+          },
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Robert \"Bob\" O'Neil \\ Sons", "borrower": "Adam", "amount": 2.75},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Robert \"Bob\" O'Neil \\ Sons": 2.75}, "owed_by": {}, "balance": -2.75},
+                {"name": "Robert \"Bob\" O'Neil \\ Sons", "owes": {}, "owed_by": {"Adam": 2.75}, "balance": 2.75}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "adding an existing user is an error",
+      "property": "requests",
+      "comment": "Catches solutions that add a second user of the same name, or that reset the debts of the existing one.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {"Bob": 3.0}, "owed_by": {}, "balance": -3.0},
+            {"name": "Bob", "owes": {}, "owed_by": {"Adam": 3.0}, "balance": 3.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/add",
+            "payload": {"user": "Adam"},
+            "expected": {"error": "DuplicateUser"}
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Bob": 3.0}, "owed_by": {}, "balance": -3.0},
+                {"name": "Bob", "owes": {}, "owed_by": {"Adam": 3.0}, "balance": 3.0}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "getting an unknown user is an error",
+      "property": "requests",
+      "comment": "Catches solutions that skip unknown names, or invent a user for them.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "get",
+            "url": "/users",
+            "payload": {"users": ["Adam", "Bob"]},
+            "expected": {"error": "UnknownUser"}
+          }
+        ]
+      }
+    },
+    {
+      "description": "loan involving an unknown user is an error and changes nothing",
+      "property": "requests",
+      "comment": "Catches solutions that record one side of the loan before noticing that the other user is unknown,\nand solutions that add the unknown user.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Adam", "borrower": "Bob", "amount": 3.0},
+            "expected": {"error": "UnknownUser"}
+          },
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Bob", "borrower": "Adam", "amount": 3.0},
+            "expected": {"error": "UnknownUser"}
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "expected": {"users": [{"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0}]}
+          }
+        ]
+      }
+    },
+    {
+      "description": "unknown URL is an error",
+      "property": "requests",
+      "comment": "Catches solutions that treat every GET as `/users`, or every POST that is not `/add` as `/iou`.\n`/add` and `/iou` exist for POST only, and `/users` for GET only.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {}, "owed_by": {}, "balance": 0.0},
+            {"name": "Bob", "owes": {}, "owed_by": {}, "balance": 0.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "get",
+            "url": "/iou",
+            "payload": {"lender": "Adam", "borrower": "Bob", "amount": 3.0},
+            "expected": {"error": "NotFound"}
+          },
+          {
+            "method": "get",
+            "url": "/user",
+            "expected": {"error": "NotFound"}
+          },
+          {
+            "method": "post",
+            "url": "/users",
+            "payload": {"users": ["Adam"]},
+            "expected": {"error": "NotFound"}
+          },
+          {
+            "method": "post",
+            "url": "/iou/",
+            "payload": {"lender": "Adam", "borrower": "Bob", "amount": 3.0},
+            "expected": {"error": "NotFound"}
+          }
+        ]
+      }
+    },
+    {
+      "description": "database and payloads are not referenced after the call returns",
+      "property": "transientInput",
+      "comment": "Catches solutions that keep slices of the database or of a payload (for example the names that\n`std.json` parsed without copying them) instead of copies: each buffer is overwritten after its call.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {"Bob": 3.0}, "owed_by": {}, "balance": -3.0},
+            {"name": "Bob", "owes": {}, "owed_by": {"Adam": 3.0}, "balance": 3.0}
+          ]
+        },
+        "requests": [
+          {
+            "method": "post",
+            "url": "/add",
+            "payload": {"user": "Chuck"},
+            "expected": {"name": "Chuck", "owes": {}, "owed_by": {}, "balance": 0.0}
+          },
+          {
+            "method": "post",
+            "url": "/iou",
+            "payload": {"lender": "Chuck", "borrower": "Adam", "amount": 1.5},
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Bob": 3.0, "Chuck": 1.5}, "owed_by": {}, "balance": -4.5},
+                {"name": "Chuck", "owes": {}, "owed_by": {"Adam": 1.5}, "balance": 1.5}
+              ]
+            }
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "payload": {"users": ["Chuck", "Bob"]},
+            "expected": {
+              "users": [
+                {"name": "Bob", "owes": {}, "owed_by": {"Adam": 3.0}, "balance": 3.0},
+                {"name": "Chuck", "owes": {}, "owed_by": {"Adam": 1.5}, "balance": 1.5}
+              ]
+            }
+          },
+          {
+            "method": "get",
+            "url": "/users",
+            "expected": {
+              "users": [
+                {"name": "Adam", "owes": {"Bob": 3.0, "Chuck": 1.5}, "owed_by": {}, "balance": -4.5},
+                {"name": "Bob", "owes": {}, "owed_by": {"Adam": 3.0}, "balance": 3.0},
+                {"name": "Chuck", "owes": {}, "owed_by": {"Adam": 1.5}, "balance": 1.5}
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "property": "allocationFailures",
+      "comment": "Catches leaks and double frees on the error paths: the scenario is repeated, failing a different\nallocation each time, and every failed run must return `error.OutOfMemory` without leaking.",
+      "input": {
+        "database": {
+          "users": [
+            {"name": "Adam", "owes": {"Bob": 3.0}, "owed_by": {}, "balance": -3.0},
+            {"name": "Bob", "owes": {}, "owed_by": {"Adam": 3.0}, "balance": 3.0}
+          ]
+        },
+        "requests": [
+          {"method": "post", "url": "/add", "payload": {"user": "Chuck"}},
+          {"method": "post", "url": "/iou", "payload": {"lender": "Chuck", "borrower": "Adam", "amount": 1.5}},
+          {"method": "post", "url": "/iou", "payload": {"lender": "Adam", "borrower": "Bob", "amount": 3.0}},
+          {"method": "get", "url": "/users", "payload": {"users": ["Chuck", "Bob"]}},
+          {"method": "get", "url": "/users"}
+        ]
+      }
+    }
+  ]
+}

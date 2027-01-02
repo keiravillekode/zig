@@ -1207,6 +1207,14 @@
         "difficulty": 7
       },
       {
+        "slug": "rest-api",
+        "name": "REST API",
+        "uuid": "e24806a9-e335-4e5c-87ee-8e3f38785f28",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 7
+      },
+      {
         "slug": "wordy",
         "name": "Wordy",
         "uuid": "5b48be8f-3aff-4d67-a774-51c3a5aa1d66",
