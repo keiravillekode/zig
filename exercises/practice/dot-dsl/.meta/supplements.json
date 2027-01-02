@@ -1,0 +1,492 @@
+{
+  "cases": [
+    {
+      "description": "several attributes in one list",
+      "comment": "An attribute list may hold several attributes, separated by commas.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    [rankdir=LR, dpi=96];",
+          "    a [color=red, size=2, bold=true];",
+          "    a -- b [color=blue, weight=3];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {
+            "color": "red",
+            "size": 2,
+            "bold": true
+          },
+          "b": {}
+        },
+        "edges": {
+          "{a b}": {
+            "color": "blue",
+            "weight": 3
+          }
+        },
+        "attrs": {
+          "rankdir": "LR",
+          "dpi": 96
+        }
+      }
+    },
+    {
+      "description": "attributes of a node accumulate",
+      "comment": "A node that is mentioned again keeps its attributes, and gains or updates those of the new statement: catches replacing the whole node, and listing an attribute twice.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [color=red];",
+          "    a -- b;",
+          "    a [shape=box];",
+          "    a;",
+          "    b [size=1];",
+          "    a [color=blue];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {
+            "color": "blue",
+            "shape": "box"
+          },
+          "b": {
+            "size": 1
+          }
+        },
+        "edges": {
+          "{a b}": {}
+        },
+        "attrs": {}
+      }
+    },
+    {
+      "description": "attributes of an edge accumulate",
+      "comment": "The canonical cases only repeat an edge that has no attributes yet: catches replacing the attributes of the edge instead of merging them.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a -- b [color=red, weight=1];",
+          "    b -- a [style=dotted];",
+          "    a -- b;",
+          "    a -- b [color=blue];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {},
+          "b": {}
+        },
+        "edges": {
+          "{a b}": {
+            "color": "blue",
+            "weight": 1,
+            "style": "dotted"
+          }
+        },
+        "attrs": {}
+      }
+    },
+    {
+      "description": "a graph attribute can be set again",
+      "comment": "Catches listing a graph attribute twice.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    [foo=1];",
+          "    [bar=2];",
+          "    [foo=three];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {},
+        "edges": {},
+        "attrs": {
+          "foo": "three",
+          "bar": 2
+        }
+      }
+    },
+    {
+      "description": "quoted values are always strings",
+      "comment": "Catches removing the quotes before deciding what kind of value it is, and rejecting an empty string.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [count=\"1\"];",
+          "    b [flag=\"true\"];",
+          "    c [label=\"\"];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {
+            "count": "1"
+          },
+          "b": {
+            "flag": "true"
+          },
+          "c": {
+            "label": ""
+          }
+        },
+        "edges": {},
+        "attrs": {}
+      }
+    },
+    {
+      "description": "values that only look like integers or booleans",
+      "comment": "The largest i64 is an integer; a word that merely starts with digits, or with `true`, is a string.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    [big=9223372036854775807];",
+          "    [zero=0];",
+          "    [version=2a];",
+          "    [answer=trueish];",
+          "    [off=false];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {},
+        "edges": {},
+        "attrs": {
+          "big": 9223372036854775807,
+          "zero": 0,
+          "version": "2a",
+          "answer": "trueish",
+          "off": false
+        }
+      }
+    },
+    {
+      "description": "comment markers inside a string",
+      "comment": "Catches removing comments before looking for strings.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [url=\"http://example.com/#top\"];",
+          "    b [label=\"# 1\"];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {
+            "url": "http://example.com/#top"
+          },
+          "b": {
+            "label": "# 1"
+          }
+        },
+        "edges": {},
+        "attrs": {}
+      }
+    },
+    {
+      "description": "punctuation inside a string",
+      "comment": "Catches splitting statements at `;`, attributes at `,` or `=`, and looking for `--` or `]` anywhere in a statement.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [label=\"x -- y; [z=1], done\"];",
+          "    [title=\"a=b\"];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {
+            "label": "x -- y; [z=1], done"
+          }
+        },
+        "edges": {},
+        "attrs": {
+          "title": "a=b"
+        }
+      }
+    },
+    {
+      "description": "comments after statements",
+      "comment": "The canonical case only has comments on lines of their own.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph { // a graph",
+          "    a -- b; // an edge",
+          "    c; # a node",
+          "    // d -- e;",
+          "    #[foo=1];",
+          "} # the end"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {},
+          "b": {},
+          "c": {}
+        },
+        "edges": {
+          "{a b}": {}
+        },
+        "attrs": {}
+      }
+    },
+    {
+      "description": "no whitespace",
+      "comment": "Whitespace between tokens is optional: catches splitting a statement at spaces.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph{a--b--c[color=red,weight=2];d[size=1];[foo=bar];e;}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {},
+          "b": {},
+          "c": {},
+          "d": {
+            "size": 1
+          },
+          "e": {}
+        },
+        "edges": {
+          "{a b}": {
+            "color": "red",
+            "weight": 2
+          },
+          "{b c}": {
+            "color": "red",
+            "weight": 2
+          }
+        },
+        "attrs": {
+          "foo": "bar"
+        }
+      }
+    },
+    {
+      "description": "statements are not tied to lines",
+      "comment": "A statement ends at its semicolon, not at the end of the line.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph",
+          "{",
+          "    a",
+          "        -- b",
+          "        [ color = red ,",
+          "          weight = 2 ]",
+          "    ;",
+          "    c ; d [ size = 1 ] ; [ foo = bar ] ;",
+          "}",
+          ""
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {},
+          "b": {},
+          "c": {},
+          "d": {
+            "size": 1
+          }
+        },
+        "edges": {
+          "{a b}": {
+            "color": "red",
+            "weight": 2
+          }
+        },
+        "attrs": {
+          "foo": "bar"
+        }
+      }
+    },
+    {
+      "description": "empty text",
+      "comment": "Catches reading the first character or line without checking that there is one.",
+      "property": "parse",
+      "input": {
+        "text": [
+          ""
+        ]
+      },
+      "expected": {
+        "error": "invalid graph"
+      }
+    },
+    {
+      "description": "missing closing brace",
+      "comment": "Catches accepting the end of the text as the end of the graph.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a;"
+        ]
+      },
+      "expected": {
+        "error": "invalid graph"
+      }
+    },
+    {
+      "description": "text after the closing brace",
+      "comment": "Catches ignoring whatever follows the graph.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a;",
+          "}",
+          "b;"
+        ]
+      },
+      "expected": {
+        "error": "invalid graph"
+      }
+    },
+    {
+      "description": "attribute without a value",
+      "comment": "An unquoted value cannot be empty; an empty string is written `\"\"`.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [name=];",
+          "}"
+        ]
+      },
+      "expected": {
+        "error": "invalid attribute"
+      }
+    },
+    {
+      "description": "attribute list that is not closed",
+      "comment": "Catches dropping the last character instead of checking for `]`.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [color=red;",
+          "}"
+        ]
+      },
+      "expected": {
+        "error": "invalid attribute"
+      }
+    },
+    {
+      "description": "string that is not closed",
+      "comment": "Catches searching for the closing quote without handling its absence.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [label=\"oops];",
+          "}"
+        ]
+      },
+      "expected": {
+        "error": "invalid attribute"
+      }
+    },
+    {
+      "description": "attributes without a separator",
+      "comment": "Catches skipping commas as if they were whitespace.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    a [color=red size=2];",
+          "}"
+        ]
+      },
+      "expected": {
+        "error": "invalid attribute"
+      }
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "comment": "Every allocation in turn is made to fail: what was allocated before it must still be freed, exactly once.",
+      "property": "parse",
+      "allocationFailures": true,
+      "input": {
+        "text": [
+          "graph {",
+          "    [title=\"Testing\"];",
+          "    a [color=green, size=1];",
+          "    b [label=\"Beta!\"];",
+          "    b -- c -- d [style=dotted];",
+          "    a -- b [color=blue];",
+          "    c [bold=true];",
+          "}"
+        ]
+      },
+      "expected": {
+        "nodes": {
+          "a": {
+            "color": "green",
+            "size": 1
+          },
+          "b": {
+            "label": "Beta!"
+          },
+          "c": {
+            "bold": true
+          },
+          "d": {}
+        },
+        "edges": {
+          "{b c}": {
+            "style": "dotted"
+          },
+          "{c d}": {
+            "style": "dotted"
+          },
+          "{a b}": {
+            "color": "blue"
+          }
+        },
+        "attrs": {
+          "title": "Testing"
+        }
+      }
+    },
+    {
+      "description": "no memory is leaked when the text is invalid",
+      "comment": "The graph is invalid after nodes, edges and attributes have been allocated: all of them must be freed.",
+      "property": "parse",
+      "input": {
+        "text": [
+          "graph {",
+          "    [foo=1];",
+          "    a [color=green, size=1];",
+          "    a -- b -- c [style=dotted];",
+          "    d -- e [color=red, weight];",
+          "}"
+        ]
+      },
+      "expected": {
+        "error": "invalid attribute"
+      }
+    }
+  ]
+}
