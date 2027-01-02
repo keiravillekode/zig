@@ -1,0 +1,609 @@
+{
+  "cases": [
+    {
+      "description": "Reroot a tree so that its root is the specified node.",
+      "cases": [
+        {
+          "description": "Results in a copy of the same tree if the target is already the root",
+          "comment": "The result is freed by the caller, even when nothing moved: returning the input itself would free memory that was never allocated.",
+          "property": "fromPov",
+          "input": {
+            "tree": {
+              "label": "grandparent",
+              "children": [
+                {
+                  "label": "parent",
+                  "children": [
+                    {
+                      "label": "x",
+                      "children": [
+                        {
+                          "label": "kid-0"
+                        },
+                        {
+                          "label": "kid-1"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "sibling-0"
+                    },
+                    {
+                      "label": "sibling-1"
+                    }
+                  ]
+                },
+                {
+                  "label": "uncle",
+                  "children": [
+                    {
+                      "label": "cousin-0"
+                    },
+                    {
+                      "label": "cousin-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": "grandparent"
+          },
+          "expected": {
+            "label": "grandparent",
+            "children": [
+              {
+                "label": "parent",
+                "children": [
+                  {
+                    "label": "x",
+                    "children": [
+                      {
+                        "label": "kid-0"
+                      },
+                      {
+                        "label": "kid-1"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "sibling-0"
+                  },
+                  {
+                    "label": "sibling-1"
+                  }
+                ]
+              },
+              {
+                "label": "uncle",
+                "children": [
+                  {
+                    "label": "cousin-0"
+                  },
+                  {
+                    "label": "cousin-1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Can reroot a tree with integer labels",
+          "comment": "The tree from the instructions: `Tree` is generic over the label type.",
+          "property": "fromPov",
+          "type": "int",
+          "input": {
+            "tree": {
+              "label": 0,
+              "children": [
+                {
+                  "label": 1,
+                  "children": [
+                    {
+                      "label": 4
+                    },
+                    {
+                      "label": 5
+                    }
+                  ]
+                },
+                {
+                  "label": 2,
+                  "children": [
+                    {
+                      "label": 6
+                    },
+                    {
+                      "label": 7
+                    }
+                  ]
+                },
+                {
+                  "label": 3,
+                  "children": [
+                    {
+                      "label": 8
+                    },
+                    {
+                      "label": 9
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": 6
+          },
+          "expected": {
+            "label": 6,
+            "children": [
+              {
+                "label": 2,
+                "children": [
+                  {
+                    "label": 7
+                  },
+                  {
+                    "label": 0,
+                    "children": [
+                      {
+                        "label": 1,
+                        "children": [
+                          {
+                            "label": 4
+                          },
+                          {
+                            "label": 5
+                          }
+                        ]
+                      },
+                      {
+                        "label": 3,
+                        "children": [
+                          {
+                            "label": 8
+                          },
+                          {
+                            "label": 9
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Finds the target with the supplied equality function",
+          "comment": "Labels must be compared with `eql`, here ignoring case. The new root keeps the label found in the tree, not the one that was asked for.",
+          "property": "fromPov",
+          "type": "caseless",
+          "input": {
+            "tree": {
+              "label": "Parent",
+              "children": [
+                {
+                  "label": "a"
+                },
+                {
+                  "label": "x",
+                  "children": [
+                    {
+                      "label": "Kid"
+                    }
+                  ]
+                },
+                {
+                  "label": "B"
+                }
+              ]
+            },
+            "from": "X"
+          },
+          "expected": {
+            "label": "x",
+            "children": [
+              {
+                "label": "Kid"
+              },
+              {
+                "label": "Parent",
+                "children": [
+                  {
+                    "label": "a"
+                  },
+                  {
+                    "label": "B"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Can reroot a very deep tree",
+          "comment": "A chain of 300 nodes: the path to the target cannot be kept in a small fixed-size buffer.",
+          "property": "fromPov",
+          "type": "int",
+          "input": {
+            "tree": {
+              "chain": [
+                0,
+                299
+              ]
+            },
+            "from": 299
+          },
+          "expected": {
+            "chain": [
+              299,
+              0
+            ]
+          }
+        },
+        {
+          "description": "Does not leak when running out of memory while rerooting",
+          "comment": "Every allocation is made to fail in turn: a half-built tree must be freed (`errdefer`) before the error is returned.",
+          "property": "fromPov",
+          "allocationFailures": true,
+          "input": {
+            "tree": {
+              "label": "grandparent",
+              "children": [
+                {
+                  "label": "parent",
+                  "children": [
+                    {
+                      "label": "x",
+                      "children": [
+                        {
+                          "label": "kid-0"
+                        },
+                        {
+                          "label": "kid-1"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "sibling-0"
+                    },
+                    {
+                      "label": "sibling-1"
+                    }
+                  ]
+                },
+                {
+                  "label": "uncle",
+                  "children": [
+                    {
+                      "label": "cousin-0"
+                    },
+                    {
+                      "label": "cousin-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": "x"
+          },
+          "expected": {
+            "label": "x",
+            "children": [
+              {
+                "label": "kid-0"
+              },
+              {
+                "label": "kid-1"
+              },
+              {
+                "label": "parent",
+                "children": [
+                  {
+                    "label": "sibling-0"
+                  },
+                  {
+                    "label": "sibling-1"
+                  },
+                  {
+                    "label": "grandparent",
+                    "children": [
+                      {
+                        "label": "uncle",
+                        "children": [
+                          {
+                            "label": "cousin-0"
+                          },
+                          {
+                            "label": "cousin-1"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "description": "Given two nodes, find the path between them",
+      "cases": [
+        {
+          "description": "Can find path from a node to itself",
+          "comment": "The shortest path has a single node: it is not `from` followed by `to`, and has no turning point above both ends.",
+          "property": "pathTo",
+          "input": {
+            "tree": {
+              "label": "grandparent",
+              "children": [
+                {
+                  "label": "parent",
+                  "children": [
+                    {
+                      "label": "x",
+                      "children": [
+                        {
+                          "label": "kid-0"
+                        },
+                        {
+                          "label": "kid-1"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "sibling-0"
+                    },
+                    {
+                      "label": "sibling-1"
+                    }
+                  ]
+                },
+                {
+                  "label": "uncle",
+                  "children": [
+                    {
+                      "label": "cousin-0"
+                    },
+                    {
+                      "label": "cousin-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": "x",
+            "to": "x"
+          },
+          "expected": [
+            "x"
+          ]
+        },
+        {
+          "description": "Can find path from the root down to a leaf",
+          "comment": "The source is an ancestor of the destination, so the path only goes down: one root-to-node path is a prefix of the other.",
+          "property": "pathTo",
+          "input": {
+            "tree": {
+              "label": "grandparent",
+              "children": [
+                {
+                  "label": "parent",
+                  "children": [
+                    {
+                      "label": "x",
+                      "children": [
+                        {
+                          "label": "kid-0"
+                        },
+                        {
+                          "label": "kid-1"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "sibling-0"
+                    },
+                    {
+                      "label": "sibling-1"
+                    }
+                  ]
+                },
+                {
+                  "label": "uncle",
+                  "children": [
+                    {
+                      "label": "cousin-0"
+                    },
+                    {
+                      "label": "cousin-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": "grandparent",
+            "to": "kid-1"
+          },
+          "expected": [
+            "grandparent",
+            "parent",
+            "x",
+            "kid-1"
+          ]
+        },
+        {
+          "description": "Can find path in a tree with integer labels",
+          "comment": "The path from the instructions: `Tree` is generic over the label type.",
+          "property": "pathTo",
+          "type": "int",
+          "input": {
+            "tree": {
+              "label": 0,
+              "children": [
+                {
+                  "label": 1,
+                  "children": [
+                    {
+                      "label": 4
+                    },
+                    {
+                      "label": 5
+                    }
+                  ]
+                },
+                {
+                  "label": 2,
+                  "children": [
+                    {
+                      "label": 6
+                    },
+                    {
+                      "label": 7
+                    }
+                  ]
+                },
+                {
+                  "label": 3,
+                  "children": [
+                    {
+                      "label": 8
+                    },
+                    {
+                      "label": 9
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": 6,
+            "to": 9
+          },
+          "expected": [
+            6,
+            2,
+            0,
+            3,
+            9
+          ]
+        },
+        {
+          "description": "Finds both ends of the path with the supplied equality function",
+          "comment": "Labels must be compared with `eql`, here ignoring case. The path holds the labels found in the tree, not the ones that were asked for.",
+          "property": "pathTo",
+          "type": "caseless",
+          "input": {
+            "tree": {
+              "label": "Parent",
+              "children": [
+                {
+                  "label": "a"
+                },
+                {
+                  "label": "x",
+                  "children": [
+                    {
+                      "label": "Kid"
+                    }
+                  ]
+                },
+                {
+                  "label": "B"
+                }
+              ]
+            },
+            "from": "KID",
+            "to": "b"
+          },
+          "expected": [
+            "Kid",
+            "x",
+            "Parent",
+            "B"
+          ]
+        },
+        {
+          "description": "Can find path in a very deep tree",
+          "comment": "A chain of 300 nodes: neither the route to a node nor the result fits in a small fixed-size buffer.",
+          "property": "pathTo",
+          "type": "int",
+          "input": {
+            "tree": {
+              "chain": [
+                0,
+                299
+              ]
+            },
+            "from": 250,
+            "to": 20
+          },
+          "expected": {
+            "range": [
+              250,
+              20
+            ]
+          }
+        },
+        {
+          "description": "Does not leak when running out of memory while finding a path",
+          "comment": "Every allocation is made to fail in turn: whatever was allocated so far must be freed before the error is returned.",
+          "property": "pathTo",
+          "allocationFailures": true,
+          "input": {
+            "tree": {
+              "label": "grandparent",
+              "children": [
+                {
+                  "label": "parent",
+                  "children": [
+                    {
+                      "label": "x",
+                      "children": [
+                        {
+                          "label": "kid-0"
+                        },
+                        {
+                          "label": "kid-1"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "sibling-0"
+                    },
+                    {
+                      "label": "sibling-1"
+                    }
+                  ]
+                },
+                {
+                  "label": "uncle",
+                  "children": [
+                    {
+                      "label": "cousin-0"
+                    },
+                    {
+                      "label": "cousin-1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "from": "kid-0",
+            "to": "cousin-1"
+          },
+          "expected": [
+            "kid-0",
+            "x",
+            "parent",
+            "grandparent",
+            "uncle",
+            "cousin-1"
+          ]
+        }
+      ]
+    }
+  ]
+}

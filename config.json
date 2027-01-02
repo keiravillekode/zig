@@ -1247,6 +1247,14 @@
         "difficulty": 8
       },
       {
+        "slug": "pov",
+        "name": "POV",
+        "uuid": "d906e7ec-cec1-41bc-8880-2fd7cf1066a6",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 8
+      },
+      {
         "slug": "word-count",
         "name": "Word Count",
         "uuid": "809cf06c-442b-4214-83ee-de7cf7e1a6fb",
