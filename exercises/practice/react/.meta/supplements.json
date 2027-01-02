@@ -1,0 +1,815 @@
+{
+  "cases": [
+    {
+      "description": "compute cells can take more than two inputs",
+      "comment": "The other tests use at most two inputs: the number of inputs must not be fixed.",
+      "property": "react",
+      "input": {
+        "cells": [
+          {
+            "name": "ones",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "tens",
+            "type": "input",
+            "initial_value": 2
+          },
+          {
+            "name": "hundreds",
+            "type": "input",
+            "initial_value": 3
+          },
+          {
+            "name": "thousands",
+            "type": "input",
+            "initial_value": 4
+          },
+          {
+            "name": "myriads",
+            "type": "input",
+            "initial_value": 5
+          },
+          {
+            "name": "output",
+            "type": "compute",
+            "inputs": [
+              "ones",
+              "tens",
+              "hundreds",
+              "thousands",
+              "myriads"
+            ],
+            "compute_function": "inputs[0] + 10 * inputs[1] + 100 * inputs[2] + 1000 * inputs[3] + 10_000 * inputs[4]"
+          }
+        ],
+        "operations": [
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 54321
+          },
+          {
+            "type": "set_value",
+            "cell": "hundreds",
+            "value": 0
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 54021
+          },
+          {
+            "type": "set_value",
+            "cell": "myriads",
+            "value": 9
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 94021
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "compute cells keep their own list of inputs",
+      "comment": "The slice given to createCompute is overwritten afterwards: the reactor must have copied it.",
+      "property": "react",
+      "input": {
+        "cells": [
+          {
+            "name": "one",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "two",
+            "type": "input",
+            "initial_value": 2
+          },
+          {
+            "name": "output",
+            "type": "compute",
+            "inputs": [
+              "one",
+              "two"
+            ],
+            "compute_function": "inputs[0] + inputs[1] * 10",
+            "overwrite_inputs_with": [
+              "two",
+              "two"
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 21
+          },
+          {
+            "type": "add_callback",
+            "cell": "output",
+            "name": "callback1"
+          },
+          {
+            "type": "set_value",
+            "cell": "one",
+            "value": 5,
+            "expect_callbacks": {
+              "callback1": 25
+            }
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 25
+          },
+          {
+            "type": "set_value",
+            "cell": "two",
+            "value": 7,
+            "expect_callbacks": {
+              "callback1": 75
+            }
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 75
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "callbacks report a change back to an earlier value",
+      "comment": "The value changes before the callback is added, and then returns to its first value: a change is relative to the previous stable state, not to the value last seen by a callback.",
+      "property": "react",
+      "input": {
+        "cells": [
+          {
+            "name": "input",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "output",
+            "type": "compute",
+            "inputs": [
+              "input"
+            ],
+            "compute_function": "inputs[0] + 1"
+          }
+        ],
+        "operations": [
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 2
+          },
+          {
+            "type": "add_callback",
+            "cell": "output",
+            "name": "callback1"
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 1,
+            "expect_callbacks": {
+              "callback1": 2
+            }
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 2,
+            "expect_callbacks": {
+              "callback1": 3
+            }
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 2,
+            "expect_callbacks_not_to_be_called": [
+              "callback1"
+            ]
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "removing a callback again doesn't remove a callback that was added later",
+      "comment": "Catches callback ids that are reused, such as the number of callbacks the cell has at the time.",
+      "property": "react",
+      "input": {
+        "cells": [
+          {
+            "name": "input",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "output",
+            "type": "compute",
+            "inputs": [
+              "input"
+            ],
+            "compute_function": "inputs[0] + 1"
+          }
+        ],
+        "operations": [
+          {
+            "type": "add_callback",
+            "cell": "output",
+            "name": "callback1"
+          },
+          {
+            "type": "add_callback",
+            "cell": "output",
+            "name": "callback2"
+          },
+          {
+            "type": "remove_callback",
+            "cell": "output",
+            "name": "callback1"
+          },
+          {
+            "type": "add_callback",
+            "cell": "output",
+            "name": "callback3"
+          },
+          {
+            "type": "remove_callback",
+            "cell": "output",
+            "name": "callback2"
+          },
+          {
+            "type": "remove_callback",
+            "cell": "output",
+            "name": "callback2"
+          },
+          {
+            "type": "remove_callback",
+            "cell": "output",
+            "name": "callback1"
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 2,
+            "expect_callbacks": {
+              "callback3": 3
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback1",
+              "callback2"
+            ]
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "callbacks are called when every cell has its new value",
+      "comment": "Each callback reads another cell: a callback called while values still propagate sees a stale value there.",
+      "property": "react",
+      "input": {
+        "cells": [
+          {
+            "name": "input",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "plus_one",
+            "type": "compute",
+            "inputs": [
+              "input"
+            ],
+            "compute_function": "inputs[0] + 1"
+          },
+          {
+            "name": "times_two",
+            "type": "compute",
+            "inputs": [
+              "input"
+            ],
+            "compute_function": "inputs[0] * 2"
+          },
+          {
+            "name": "sum",
+            "type": "compute",
+            "inputs": [
+              "plus_one",
+              "times_two"
+            ],
+            "compute_function": "inputs[0] + inputs[1]"
+          }
+        ],
+        "operations": [
+          {
+            "type": "add_callback",
+            "cell": "plus_one",
+            "name": "callback1",
+            "observe": "sum"
+          },
+          {
+            "type": "add_callback",
+            "cell": "plus_one",
+            "name": "callback2",
+            "observe": "times_two"
+          },
+          {
+            "type": "add_callback",
+            "cell": "times_two",
+            "name": "callback3",
+            "observe": "plus_one"
+          },
+          {
+            "type": "add_callback",
+            "cell": "sum",
+            "name": "callback4",
+            "observe": "input"
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 5,
+            "expect_callbacks": {
+              "callback1": 16,
+              "callback2": 10,
+              "callback3": 6,
+              "callback4": 5
+            }
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 7,
+            "expect_callbacks": {
+              "callback1": 22,
+              "callback2": 14,
+              "callback3": 8,
+              "callback4": 7
+            }
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "many paths lead from an input to a compute cell",
+      "comment": "There are 2^51 paths from the input to the output: each cell must be computed once per change, not once per path.",
+      "property": "react",
+      "type": "i64",
+      "input": {
+        "cells": [
+          {
+            "name": "input",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "output",
+            "type": "ladder",
+            "ladder_from": "input",
+            "levels": 50
+          }
+        ],
+        "operations": [
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 2251799813685248
+          },
+          {
+            "type": "add_callback",
+            "cell": "output",
+            "name": "callback1"
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": 3,
+            "expect_callbacks": {
+              "callback1": 6755399441055744
+            }
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": 6755399441055744
+          },
+          {
+            "type": "set_value",
+            "cell": "input",
+            "value": -4096,
+            "expect_callbacks": {
+              "callback1": -9223372036854775808
+            }
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "output",
+            "value": -9223372036854775808
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "reactor of floats",
+      "comment": "The reactor is generic over the type of its values.",
+      "property": "react",
+      "type": "f64",
+      "input": {
+        "cells": [
+          {
+            "name": "width",
+            "type": "input",
+            "initial_value": 1.5
+          },
+          {
+            "name": "height",
+            "type": "input",
+            "initial_value": 4.0
+          },
+          {
+            "name": "area",
+            "type": "compute",
+            "inputs": [
+              "width",
+              "height"
+            ],
+            "compute_function": "inputs[0] * inputs[1]"
+          },
+          {
+            "name": "is_large",
+            "type": "compute",
+            "inputs": [
+              "area"
+            ],
+            "compute_function": "if (inputs[0] > 10.0) 1.0 else 0.0"
+          }
+        ],
+        "operations": [
+          {
+            "type": "expect_cell_value",
+            "cell": "area",
+            "value": 6.0
+          },
+          {
+            "type": "add_callback",
+            "cell": "area",
+            "name": "callback1"
+          },
+          {
+            "type": "add_callback",
+            "cell": "is_large",
+            "name": "callback2"
+          },
+          {
+            "type": "set_value",
+            "cell": "width",
+            "value": 2.25,
+            "expect_callbacks": {
+              "callback1": 9.0
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback2"
+            ]
+          },
+          {
+            "type": "set_value",
+            "cell": "height",
+            "value": 8.0,
+            "expect_callbacks": {
+              "callback1": 18.0,
+              "callback2": 1.0
+            }
+          },
+          {
+            "type": "set_value",
+            "cell": "width",
+            "value": 0.5,
+            "expect_callbacks": {
+              "callback1": 4.0,
+              "callback2": 0.0
+            }
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "reactor of booleans",
+      "comment": "The reactor is generic over the type of its values.",
+      "property": "react",
+      "type": "bool",
+      "input": {
+        "cells": [
+          {
+            "name": "a",
+            "type": "input",
+            "initial_value": false
+          },
+          {
+            "name": "b",
+            "type": "input",
+            "initial_value": true
+          },
+          {
+            "name": "either",
+            "type": "compute",
+            "inputs": [
+              "a",
+              "b"
+            ],
+            "compute_function": "inputs[0] or inputs[1]"
+          },
+          {
+            "name": "both",
+            "type": "compute",
+            "inputs": [
+              "a",
+              "b"
+            ],
+            "compute_function": "inputs[0] and inputs[1]"
+          },
+          {
+            "name": "exactly_one",
+            "type": "compute",
+            "inputs": [
+              "either",
+              "both"
+            ],
+            "compute_function": "inputs[0] and !inputs[1]"
+          }
+        ],
+        "operations": [
+          {
+            "type": "expect_cell_value",
+            "cell": "exactly_one",
+            "value": true
+          },
+          {
+            "type": "add_callback",
+            "cell": "either",
+            "name": "callback1"
+          },
+          {
+            "type": "add_callback",
+            "cell": "both",
+            "name": "callback2"
+          },
+          {
+            "type": "add_callback",
+            "cell": "exactly_one",
+            "name": "callback3"
+          },
+          {
+            "type": "set_value",
+            "cell": "a",
+            "value": true,
+            "expect_callbacks": {
+              "callback2": true,
+              "callback3": false
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback1"
+            ]
+          },
+          {
+            "type": "set_value",
+            "cell": "b",
+            "value": false,
+            "expect_callbacks": {
+              "callback2": false,
+              "callback3": true
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback1"
+            ]
+          },
+          {
+            "type": "set_value",
+            "cell": "a",
+            "value": false,
+            "expect_callbacks": {
+              "callback1": false,
+              "callback3": false
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback2"
+            ]
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "reactor of structs",
+      "comment": "The reactor is generic over the type of its values: structs cannot be compared with `==`.",
+      "property": "react",
+      "type": "Vector",
+      "input": {
+        "cells": [
+          {
+            "name": "position",
+            "type": "input",
+            "initial_value": {
+              "x": 1,
+              "y": 2
+            }
+          },
+          {
+            "name": "offset",
+            "type": "input",
+            "initial_value": {
+              "x": 10,
+              "y": 20
+            }
+          },
+          {
+            "name": "moved",
+            "type": "compute",
+            "inputs": [
+              "position",
+              "offset"
+            ],
+            "compute_function": ".{ .x = inputs[0].x + inputs[1].x, .y = inputs[0].y + inputs[1].y }"
+          },
+          {
+            "name": "flattened",
+            "type": "compute",
+            "inputs": [
+              "moved"
+            ],
+            "compute_function": ".{ .x = inputs[0].x, .y = 0 }"
+          }
+        ],
+        "operations": [
+          {
+            "type": "expect_cell_value",
+            "cell": "moved",
+            "value": {
+              "x": 11,
+              "y": 22
+            }
+          },
+          {
+            "type": "add_callback",
+            "cell": "moved",
+            "name": "callback1"
+          },
+          {
+            "type": "add_callback",
+            "cell": "flattened",
+            "name": "callback2"
+          },
+          {
+            "type": "set_value",
+            "cell": "offset",
+            "value": {
+              "x": 10,
+              "y": 30
+            },
+            "expect_callbacks": {
+              "callback1": {
+                "x": 11,
+                "y": 32
+              }
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback2"
+            ]
+          },
+          {
+            "type": "set_value",
+            "cell": "position",
+            "value": {
+              "x": -1,
+              "y": 2
+            },
+            "expect_callbacks": {
+              "callback1": {
+                "x": 9,
+                "y": 32
+              },
+              "callback2": {
+                "x": 9,
+                "y": 0
+              }
+            }
+          },
+          {
+            "type": "set_value",
+            "cell": "position",
+            "value": {
+              "x": -1,
+              "y": 2
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback1",
+              "callback2"
+            ]
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "flattened",
+            "value": {
+              "x": 9,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {}
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "comment": "Every allocation in turn is made to fail: what was allocated before it must still be freed, exactly once.",
+      "property": "react",
+      "allocationFailures": true,
+      "input": {
+        "cells": [
+          {
+            "name": "one",
+            "type": "input",
+            "initial_value": 1
+          },
+          {
+            "name": "two",
+            "type": "input",
+            "initial_value": 2
+          },
+          {
+            "name": "sum",
+            "type": "compute",
+            "inputs": [
+              "one",
+              "two"
+            ],
+            "compute_function": "inputs[0] + inputs[1]"
+          },
+          {
+            "name": "product",
+            "type": "compute",
+            "inputs": [
+              "sum",
+              "two"
+            ],
+            "compute_function": "inputs[0] * inputs[1]"
+          }
+        ],
+        "operations": [
+          {
+            "type": "add_callback",
+            "cell": "sum",
+            "name": "callback1"
+          },
+          {
+            "type": "add_callback",
+            "cell": "product",
+            "name": "callback2"
+          },
+          {
+            "type": "add_callback",
+            "cell": "product",
+            "name": "callback3"
+          },
+          {
+            "type": "remove_callback",
+            "cell": "product",
+            "name": "callback2"
+          },
+          {
+            "type": "set_value",
+            "cell": "one",
+            "value": 3,
+            "expect_callbacks": {
+              "callback1": 5,
+              "callback3": 10
+            },
+            "expect_callbacks_not_to_be_called": [
+              "callback2"
+            ]
+          },
+          {
+            "type": "expect_cell_value",
+            "cell": "product",
+            "value": 10
+          }
+        ]
+      },
+      "expected": {}
+    }
+  ]
+}

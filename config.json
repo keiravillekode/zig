@@ -1247,6 +1247,14 @@
         "difficulty": 8
       },
       {
+        "slug": "react",
+        "name": "React",
+        "uuid": "2fdb2a57-5b93-4405-8900-e3074225583d",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 8
+      },
+      {
         "slug": "word-count",
         "name": "Word Count",
         "uuid": "809cf06c-442b-4214-83ee-de7cf7e1a6fb",
