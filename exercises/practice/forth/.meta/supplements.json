@@ -1,0 +1,399 @@
+{
+  "cases": [
+    {
+      "description": "parsing and numbers",
+      "cases": [
+        {
+          "description": "the stack is kept between lines",
+          "comment": "Every canonical program does all of its stack work on one line. This catches an evaluator that starts each line with a fresh stack.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "1 2",
+              "+"
+            ]
+          },
+          "expected": [
+            3
+          ]
+        },
+        {
+          "description": "ignores extra spaces and empty lines",
+          "comment": "Catches splitting on single spaces (which yields empty tokens; `std.mem.tokenize*` skips them) and indexing into an empty line.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "",
+              "  1   2  ",
+              "   ",
+              " + "
+            ]
+          },
+          "expected": [
+            3
+          ]
+        },
+        {
+          "description": "words may begin with a digit or a minus sign",
+          "comment": "A word is anything that is not a number. This catches classifying a token as a number by looking only at its first character.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": 1+ 1 + ;",
+              ": -1+ 1 - ;",
+              "5 1+ 1+ -1+"
+            ]
+          },
+          "expected": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "description": "integer types",
+      "cases": [
+        {
+          "description": "values may use the whole range of a 64-bit stack",
+          "comment": "Proves `evaluate` is generic: this fails to compile, or overflows, when the stack type is hard-coded to a narrower integer. Parsing the most negative number catches negating a parsed magnitude.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "9223372036854775807 -9223372036854775808 +",
+              "3037000499 dup *"
+            ],
+            "type": "i64"
+          },
+          "expected": [
+            -1,
+            9223372030926249001
+          ]
+        },
+        {
+          "description": "values may use the whole range of a 16-bit stack",
+          "comment": "Proves `evaluate` is generic at a small type, and that nothing is computed in a type other than T.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "-32768 32767 over over + swap drop"
+            ],
+            "type": "i16"
+          },
+          "expected": [
+            -32768,
+            -1
+          ]
+        },
+        {
+          "description": "128-bit stack",
+          "comment": "Proves `evaluate` is generic at a type wider than any register; catches parsing through i64 or usize.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "170141183460469231731687303715884105727 2 /",
+              "-170141183460469231731687303715884105728 -2 /"
+            ],
+            "type": "i128"
+          },
+          "expected": [
+            85070591730234615865843651857942052863,
+            85070591730234615865843651857942052864
+          ]
+        },
+        {
+          "description": "addition overflow is an error",
+          "comment": "Zig's `+` has illegal behavior on overflow (a panic in a test build). This catches unchecked arithmetic; `std.math.add` reports the overflow instead.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "32767 1 +"
+            ],
+            "type": "i16"
+          },
+          "expected": {
+            "error": "overflow"
+          }
+        },
+        {
+          "description": "subtraction overflow is an error",
+          "comment": "As for addition, at the lower bound of the type.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "-32768 1 -"
+            ],
+            "type": "i16"
+          },
+          "expected": {
+            "error": "overflow"
+          }
+        },
+        {
+          "description": "multiplication overflow is an error",
+          "comment": "As for addition: 256 * 128 is one more than the largest i16.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "256 128 *"
+            ],
+            "type": "i16"
+          },
+          "expected": {
+            "error": "overflow"
+          }
+        },
+        {
+          "description": "division overflow is an error",
+          "comment": "The one division that overflows: the most negative value divided by -1. `@divTrunc` panics here even when the divisor has been checked for zero.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "-32768 -1 /"
+            ],
+            "type": "i16"
+          },
+          "expected": {
+            "error": "overflow"
+          }
+        },
+        {
+          "description": "a number too large for the stack type is an error",
+          "comment": "Catches treating every token that `std.fmt.parseInt` rejects as a word, which would report an undefined operation for what is a number.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "32768"
+            ],
+            "type": "i16"
+          },
+          "expected": {
+            "error": "overflow"
+          }
+        }
+      ]
+    },
+    {
+      "description": "division",
+      "cases": [
+        {
+          "description": "truncates toward zero when dividend is negative",
+          "comment": "Canonical data only divides positive numbers. Zig makes you choose between `@divTrunc` and `@divFloor` for signed integers; flooring gives -4 here.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "-7 2 /"
+            ]
+          },
+          "expected": [
+            -3
+          ]
+        },
+        {
+          "description": "truncates toward zero when divisor is negative",
+          "comment": "As above, with the signs the other way around.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "7 -2 /"
+            ]
+          },
+          "expected": [
+            -3
+          ]
+        },
+        {
+          "description": "errors if dividing by zero with only one value on the stack",
+          "comment": "Catches testing the divisor for zero before checking that there are two values on the stack.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "0 /"
+            ]
+          },
+          "expected": {
+            "error": "only one value on the stack"
+          }
+        }
+      ]
+    },
+    {
+      "description": "user-defined words",
+      "cases": [
+        {
+          "description": "several definitions and instructions on one line",
+          "comment": "Catches recognising a definition only when the line starts with `:` and assuming it takes up the whole line.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              "1 : foo 2 ; foo : bar foo 3 ; bar"
+            ]
+          },
+          "expected": [
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "description": "keep the meaning of built-in words they were defined with",
+          "comment": "Canonical data checks that a definition captures the user-defined words it uses, but not the built-in ones. This catches expanding user-defined words at definition time while still looking up built-in words at run time.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": foo dup ;",
+              ": dup 5 ;",
+              "1 foo dup"
+            ]
+          },
+          "expected": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "description": "keep the meaning of operators they were defined with",
+          "comment": "As above, for an operator.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": add + ;",
+              ": + - ;",
+              "5 2 add 5 2 +"
+            ]
+          },
+          "expected": [
+            7,
+            3
+          ]
+        },
+        {
+          "description": "deeply nested definitions stay small",
+          "comment": "Each word here is two copies of the one before, 40 levels deep, and only a small one is run. Pasting a copy of each definition into the next (instead of referring to it) needs about 2^40 entries for the last word, so it runs out of the memory provided.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": wa 1 ;",
+              ": wb wa wa ;",
+              ": wc wb wb ;",
+              ": wd wc wc ;",
+              ": we wd wd ;",
+              ": wf we we ;",
+              ": wg wf wf ;",
+              ": wh wg wg ;",
+              ": wi wh wh ;",
+              ": wj wi wi ;",
+              ": wk wj wj ;",
+              ": wl wk wk ;",
+              ": wm wl wl ;",
+              ": wn wm wm ;",
+              ": wo wn wn ;",
+              ": wp wo wo ;",
+              ": wq wp wp ;",
+              ": wr wq wq ;",
+              ": ws wr wr ;",
+              ": wt ws ws ;",
+              ": wu wt wt ;",
+              ": wv wu wu ;",
+              ": ww wv wv ;",
+              ": wx ww ww ;",
+              ": wy wx wx ;",
+              ": wz wy wy ;",
+              ": xa wz wz ;",
+              ": xb xa xa ;",
+              ": xc xb xb ;",
+              ": xd xc xc ;",
+              ": xe xd xd ;",
+              ": xf xe xe ;",
+              ": xg xf xf ;",
+              ": xh xg xg ;",
+              ": xi xh xh ;",
+              ": xj xi xi ;",
+              ": xk xj xj ;",
+              ": xl xk xk ;",
+              ": xm xl xl ;",
+              ": xn xm xm ;",
+              "wc"
+            ],
+            "memoryLimit": 262144
+          },
+          "expected": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "description": "errors if the definition uses a non-existent word",
+          "comment": "Words are looked up when a definition is read, so this fails even though `bar` is never run. Catches deferring the lookup until the word is run.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": foo 1 ;",
+              ": bar foo baz ;"
+            ]
+          },
+          "expected": {
+            "error": "undefined operation"
+          }
+        },
+        {
+          "description": "errors if a word is defined in terms of itself before it exists",
+          "comment": "`foo` has no earlier meaning to capture. Catches registering the name before compiling the body, which makes a word that calls itself forever.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": foo foo ;"
+            ]
+          },
+          "expected": {
+            "error": "undefined operation"
+          }
+        },
+        {
+          "description": "errors if the definition has no name",
+          "comment": "Catches reading the name without checking that there is a token there.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ":"
+            ]
+          },
+          "expected": {
+            "error": "illegal operation"
+          }
+        },
+        {
+          "description": "errors if the definition is not terminated",
+          "comment": "Catches scanning for `;` past the end of the line, or silently accepting the definition.",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": foo 1 2"
+            ]
+          },
+          "expected": {
+            "error": "illegal operation"
+          }
+        },
+        {
+          "description": "releases memory when an error follows definitions",
+          "comment": "Canonical error cases never define a word first. This catches freeing the definitions and the stack only on the success path (`testing.allocator` reports the leak).",
+          "property": "evaluate",
+          "input": {
+            "instructions": [
+              ": foo 1 2 ;",
+              ": bar foo foo ;",
+              "bar + + + +"
+            ]
+          },
+          "expected": {
+            "error": "only one value on the stack"
+          }
+        }
+      ]
+    }
+  ]
+}

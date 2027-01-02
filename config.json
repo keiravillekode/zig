@@ -1199,6 +1199,14 @@
         "difficulty": 7
       },
       {
+        "slug": "forth",
+        "name": "Forth",
+        "uuid": "fb39821b-7d24-4fac-b53d-1872daacceae",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 7
+      },
+      {
         "slug": "rectangles",
         "name": "Rectangles",
         "uuid": "df159306-25e8-41d0-9d2e-8f0bf11ee3b1",
