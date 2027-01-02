@@ -1,0 +1,150 @@
+{
+  "cases": [
+    {
+      "description": "emphasis",
+      "cases": [
+        {
+          "description": "several italic spans in one line",
+          "comment": "Canonical data has at most one span of each kind per line. This catches greedy matching, from the first delimiter to the last one.",
+          "property": "parse",
+          "input": {
+            "markdown": "_one_ and _two_ and _three_"
+          },
+          "expected": "<p><em>one</em> and <em>two</em> and <em>three</em></p>"
+        },
+        {
+          "description": "several bold spans in one line",
+          "comment": "As above, for the two-character delimiter.",
+          "property": "parse",
+          "input": {
+            "markdown": "__one__ and __two__"
+          },
+          "expected": "<p><strong>one</strong> and <strong>two</strong></p>"
+        },
+        {
+          "description": "italic text inside bold text",
+          "comment": "Catches handling the contents of a bold span as plain text.",
+          "property": "parse",
+          "input": {
+            "markdown": "__bold and _italic_ text__"
+          },
+          "expected": "<p><strong>bold and <em>italic</em> text</strong></p>"
+        },
+        {
+          "description": "an underscore without a partner is ordinary text",
+          "comment": "Catches toggling emphasis on at every underscore, which opens an element that is never closed.",
+          "property": "parse",
+          "input": {
+            "markdown": "Use snake_case here"
+          },
+          "expected": "<p>Use snake_case here</p>"
+        },
+        {
+          "description": "a double underscore without a partner is ordinary text",
+          "comment": "Catches reading an unmatched `__` as an empty italic span, or opening a bold element that is never closed.",
+          "property": "parse",
+          "input": {
+            "markdown": "Call __init first"
+          },
+          "expected": "<p>Call __init first</p>"
+        },
+        {
+          "description": "in a header",
+          "comment": "Canonical data only has emphasis in paragraphs and list items. This catches converting it for some kinds of line but not for others.",
+          "property": "parse",
+          "input": {
+            "markdown": "## A _very_ __important__ header"
+          },
+          "expected": "<h2>A <em>very</em> <strong>important</strong> header</h2>"
+        }
+      ]
+    },
+    {
+      "description": "line kinds",
+      "cases": [
+        {
+          "description": "a header needs a space after the hashes",
+          "comment": "Catches counting the hashes and then skipping one character without looking at it.",
+          "property": "parse",
+          "input": {
+            "markdown": "#hashtag"
+          },
+          "expected": "<p>#hashtag</p>"
+        },
+        {
+          "description": "a list item needs a space after the asterisk",
+          "comment": "Catches testing only the first character of the line.",
+          "property": "parse",
+          "input": {
+            "markdown": "*starred*"
+          },
+          "expected": "<p>*starred*</p>"
+        },
+        {
+          "description": "a line of only hashes is a paragraph",
+          "comment": "Catches indexing past the end of the line when looking for the space after the hashes.",
+          "property": "parse",
+          "input": {
+            "markdown": "###"
+          },
+          "expected": "<p>###</p>"
+        }
+      ]
+    },
+    {
+      "description": "lists",
+      "cases": [
+        {
+          "description": "a list is closed before a header",
+          "comment": "Canonical data only follows a list with a paragraph. This catches closing the list in the paragraph branch but not in the header branch.",
+          "property": "parse",
+          "input": {
+            "markdown": "* Item 1\n* Item 2\n## Next section"
+          },
+          "expected": "<ul><li>Item 1</li><li>Item 2</li></ul><h2>Next section</h2>"
+        },
+        {
+          "description": "two lists separated by a paragraph",
+          "comment": "Catches state that is not reset when a list ends, so that the second list is not opened or not closed.",
+          "property": "parse",
+          "input": {
+            "markdown": "* One\nBetween\n* Two\n* Three"
+          },
+          "expected": "<ul><li>One</li></ul><p>Between</p><ul><li>Two</li><li>Three</li></ul>"
+        }
+      ]
+    },
+    {
+      "description": "empty lines",
+      "cases": [
+        {
+          "description": "empty input gives empty output",
+          "comment": "Catches emitting an empty paragraph for the single empty line that splitting an empty string yields, and indexing into an empty line.",
+          "property": "parse",
+          "input": {
+            "markdown": ""
+          },
+          "expected": ""
+        },
+        {
+          "description": "a newline at the end of the input is ignored",
+          "comment": "Text files end with a newline, and canonical inputs do not. This catches an empty paragraph after the last line.",
+          "property": "parse",
+          "input": {
+            "markdown": "# Title\nSome text\n"
+          },
+          "expected": "<h1>Title</h1><p>Some text</p>"
+        },
+        {
+          "description": "empty lines between paragraphs are ignored",
+          "comment": "As above, in the middle of the input.",
+          "property": "parse",
+          "input": {
+            "markdown": "First\n\nSecond"
+          },
+          "expected": "<p>First</p><p>Second</p>"
+        }
+      ]
+    }
+  ]
+}

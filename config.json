@@ -1015,6 +1015,14 @@
         "difficulty": 5
       },
       {
+        "slug": "markdown",
+        "name": "Markdown",
+        "uuid": "e2a7e67b-3704-40e2-b230-1b8705329918",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "meetup",
         "name": "Meetup",
         "uuid": "a625f21c-b468-478a-b23b-1b3fd02fa2a7",
