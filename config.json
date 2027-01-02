@@ -1215,6 +1215,14 @@
         "difficulty": 7
       },
       {
+        "slug": "zipper",
+        "name": "Zipper",
+        "uuid": "f15fbd58-cd98-4757-8124-b6ba01e44d5f",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 7
+      },
+      {
         "slug": "connect",
         "name": "Connect",
         "uuid": "a6f839d1-2702-4bb9-87f5-c8a6b43c0ebc",

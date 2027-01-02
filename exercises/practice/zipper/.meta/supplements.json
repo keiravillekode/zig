@@ -1,0 +1,537 @@
+{
+  "cases": [
+    {
+      "description": "dead end on the right",
+      "comment": "A leaf has no right child either: `right` is usually written separately from `left`.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "right"
+          },
+          {
+            "operation": "right"
+          }
+        ]
+      },
+      "expected": {
+        "type": "zipper",
+        "value": null
+      }
+    },
+    {
+      "description": "set_left replaces a subtree with children",
+      "comment": "The old subtree has two nodes, and all of them must be freed: freeing only its root leaks the rest.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "set_left",
+            "item": {
+              "value": 5,
+              "left": null,
+              "right": null
+            }
+          },
+          {
+            "operation": "to_tree"
+          }
+        ]
+      },
+      "expected": {
+        "type": "tree",
+        "value": {
+          "value": 1,
+          "left": {
+            "value": 5,
+            "left": null,
+            "right": null
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        }
+      }
+    },
+    {
+      "description": "set_left with null removes a subtree with children",
+      "comment": "Removing a subtree must free every node in it, not only its root.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "set_left",
+            "item": null
+          },
+          {
+            "operation": "to_tree"
+          }
+        ]
+      },
+      "expected": {
+        "type": "tree",
+        "value": {
+          "value": 1,
+          "left": null,
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        }
+      }
+    },
+    {
+      "description": "up from a subtree added with set_left",
+      "comment": "The nodes of the new subtree must know their parents, including the node it hangs from.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "left"
+          },
+          {
+            "operation": "set_left",
+            "item": {
+              "value": 5,
+              "left": {
+                "value": 6,
+                "left": null,
+                "right": null
+              },
+              "right": null
+            }
+          },
+          {
+            "operation": "left"
+          },
+          {
+            "operation": "left"
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "value"
+          }
+        ]
+      },
+      "expected": {
+        "type": "int",
+        "value": 1
+      }
+    },
+    {
+      "description": "up from a subtree added with set_right",
+      "comment": "The nodes of the new subtree must know their parents, including the node it hangs from.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "set_right",
+            "item": {
+              "value": 6,
+              "left": {
+                "value": 7,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "value": 8,
+                "left": null,
+                "right": null
+              }
+            }
+          },
+          {
+            "operation": "right"
+          },
+          {
+            "operation": "right"
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "value"
+          }
+        ]
+      },
+      "expected": {
+        "type": "int",
+        "value": 1
+      }
+    },
+    {
+      "description": "tree with string values",
+      "comment": "`Zipper` is generic over the type of the values.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": "alpha",
+          "left": {
+            "value": "b",
+            "left": null,
+            "right": {
+              "value": "gamma",
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": "delta",
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "left"
+          },
+          {
+            "operation": "set_value",
+            "item": "beta"
+          },
+          {
+            "operation": "set_left",
+            "item": {
+              "value": "epsilon",
+              "left": null,
+              "right": null
+            }
+          },
+          {
+            "operation": "right"
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "to_tree"
+          }
+        ]
+      },
+      "expected": {
+        "type": "tree",
+        "value": {
+          "value": "alpha",
+          "left": {
+            "value": "beta",
+            "left": {
+              "value": "epsilon",
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "value": "gamma",
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": "delta",
+            "left": null,
+            "right": null
+          }
+        }
+      },
+      "type": "string"
+    },
+    {
+      "description": "value in a tree with string values",
+      "comment": "`Zipper` is generic over the type of the values.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": "alpha",
+          "left": {
+            "value": "b",
+            "left": null,
+            "right": {
+              "value": "gamma",
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": "delta",
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "left"
+          },
+          {
+            "operation": "right"
+          },
+          {
+            "operation": "value"
+          }
+        ]
+      },
+      "expected": {
+        "type": "string",
+        "value": "gamma"
+      },
+      "type": "string"
+    },
+    {
+      "description": "tree with floating-point values",
+      "comment": "`Zipper` is generic over the type of the values.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1.5,
+          "left": null,
+          "right": {
+            "value": 4.0,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "right"
+          },
+          {
+            "operation": "set_value",
+            "item": -0.25
+          },
+          {
+            "operation": "up"
+          },
+          {
+            "operation": "set_left",
+            "item": {
+              "value": 2.5,
+              "left": null,
+              "right": null
+            }
+          },
+          {
+            "operation": "to_tree"
+          }
+        ]
+      },
+      "expected": {
+        "type": "tree",
+        "value": {
+          "value": 1.5,
+          "left": {
+            "value": 2.5,
+            "left": null,
+            "right": null
+          },
+          "right": {
+            "value": -0.25,
+            "left": null,
+            "right": null
+          }
+        }
+      },
+      "type": "float"
+    },
+    {
+      "description": "very deep tree",
+      "comment": "A chain of 1001 nodes: the way back to the root cannot be kept in a small fixed-size buffer.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "leftChain": 1000
+        },
+        "operations": [
+          {
+            "operation": "left",
+            "times": 1000
+          },
+          {
+            "operation": "up",
+            "times": 600
+          },
+          {
+            "operation": "value"
+          }
+        ]
+      },
+      "expected": {
+        "type": "int",
+        "value": 400
+      }
+    },
+    {
+      "description": "does not leak or corrupt the tree when running out of memory",
+      "comment": "Every allocation is made to fail in turn. A half-built copy must be freed (`errdefer`), and the old subtree must stay in place until its replacement is complete: otherwise `deinit` frees it twice.",
+      "property": "expectedValue",
+      "input": {
+        "initialTree": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        },
+        "operations": [
+          {
+            "operation": "left"
+          },
+          {
+            "operation": "set_right",
+            "item": {
+              "value": 5,
+              "left": {
+                "value": 6,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "value": 7,
+                "left": null,
+                "right": null
+              }
+            }
+          },
+          {
+            "operation": "to_tree"
+          }
+        ]
+      },
+      "expected": {
+        "type": "tree",
+        "value": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 5,
+              "left": {
+                "value": 6,
+                "left": null,
+                "right": null
+              },
+              "right": {
+                "value": 7,
+                "left": null,
+                "right": null
+              }
+            }
+          },
+          "right": {
+            "value": 4,
+            "left": null,
+            "right": null
+          }
+        }
+      },
+      "allocationFailures": true
+    }
+  ]
+}
