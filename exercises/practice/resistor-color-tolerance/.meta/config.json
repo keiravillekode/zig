@@ -1,0 +1,19 @@
+{
+  "authors": [
+    "keiravillekode"
+  ],
+  "files": {
+    "solution": [
+      "resistor_color_tolerance.zig"
+    ],
+    "test": [
+      "test_resistor_color_tolerance.zig"
+    ],
+    "example": [
+      ".meta/example.zig"
+    ]
+  },
+  "blurb": "Convert color codes as used on resistors with different bands to a human-readable label.",
+  "source": "@meatball133",
+  "source_url": "https://github.com/exercism/python/tree/main/exercises/practice/resistor-color-expert"
+}

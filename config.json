@@ -681,6 +681,14 @@
         "difficulty": 3
       },
       {
+        "slug": "resistor-color-tolerance",
+        "name": "Resistor Color Tolerance",
+        "uuid": "8b77e5f3-2a6b-4421-a75c-dc1766e2fd64",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 3
+      },
+      {
         "slug": "rotational-cipher",
         "name": "Rotational Cipher",
         "uuid": "f111103f-3276-4c30-86e5-916225d60af0",

@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "description": "Gold tolerance band",
+      "property": "label",
+      "comment": "No canonical case has a gold band, so a tolerance table without it would pass.",
+      "input": { "colors": ["yellow", "violet", "brown", "gold"] },
+      "expected": "470 ohms ±5%"
+    },
+    {
+      "description": "Silver tolerance band",
+      "property": "label",
+      "comment": "No canonical case has a silver band, so a tolerance table without it, or with gold and silver swapped, would pass.",
+      "input": { "colors": ["green", "blue", "yellow", "silver"] },
+      "expected": "560 kiloohms ±10%"
+    },
+    {
+      "description": "Leading black band",
+      "property": "label",
+      "comment": "Catches a label assembled from the digits of the bands, which would read \"01 ohms\".",
+      "input": { "colors": ["black", "brown", "black", "brown"] },
+      "expected": "1 ohms ±1%"
+    },
+    {
+      "description": "Zero ohms with a large multiplier",
+      "property": "label",
+      "comment": "Catches a unit chosen from the multiplier band instead of the value (\"0 kiloohms\"), and a logarithm of zero.",
+      "input": { "colors": ["black", "black", "orange", "red"] },
+      "expected": "0 ohms ±2%"
+    },
+    {
+      "description": "Five bands with a trailing zero after the decimal point",
+      "property": "label",
+      "comment": "Catches a value always written with three significant digits, which would read \"1.20 kiloohms\".",
+      "input": { "colors": ["brown", "red", "black", "brown", "green"] },
+      "expected": "1.2 kiloohms ±0.5%"
+    },
+    {
+      "description": "Gigaohms",
+      "property": "label",
+      "comment": "99 * 10^9 ohms overflows a 32-bit integer, and catches a list of units that stops at megaohms.",
+      "input": { "colors": ["white", "white", "white", "silver"] },
+      "expected": "99 gigaohms ±10%"
+    }
+  ]
+}
