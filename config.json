@@ -991,6 +991,14 @@
         "difficulty": 5
       },
       {
+        "slug": "custom-set",
+        "name": "Custom Set",
+        "uuid": "4debd53c-68e1-45b2-a2b4-ec03d08932a3",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "food-chain",
         "name": "Food Chain",
         "uuid": "fe7bad93-d829-4308-9eed-68ad6e5d522f",

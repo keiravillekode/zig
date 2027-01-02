@@ -1,0 +1,480 @@
+{
+  "cases": [
+    {
+      "description": "zero is an element like any other",
+      "property": "contains",
+      "comment": "Catches hash tables that use 0 to mark an unused slot: the canonical cases never use 0.",
+      "input": {
+        "set": [
+          0,
+          7
+        ],
+        "element": 0
+      },
+      "expected": true
+    },
+    {
+      "description": "zero is not in a set it was not added to",
+      "property": "contains",
+      "comment": "Catches sets that keep their elements in zero-initialized storage and search all of it, and so find 0 in every set.",
+      "input": {
+        "set": [
+          1,
+          2,
+          3
+        ],
+        "element": 0
+      },
+      "expected": false
+    },
+    {
+      "description": "negative numbers",
+      "property": "contains",
+      "comment": "Catches hashing a negative number with @intCast or @rem, which panics or gives a negative slot index.",
+      "input": {
+        "set": [
+          -1,
+          -1000,
+          5
+        ],
+        "element": -1000
+      },
+      "expected": true
+    },
+    {
+      "description": "smallest and largest 64-bit integers",
+      "property": "contains",
+      "comment": "Genericity: i64 elements at the bounds of the type, where negating or offsetting a value overflows.",
+      "input": {
+        "type": "i64",
+        "set": [
+          -9223372036854775808,
+          0,
+          9223372036854775807
+        ],
+        "element": -9223372036854775808
+      },
+      "expected": true
+    },
+    {
+      "description": "enum values",
+      "property": "contains",
+      "comment": "Genericity: the element type is an enum.",
+      "input": {
+        "type": "Color",
+        "set": [
+          "red",
+          "blue"
+        ],
+        "element": "green"
+      },
+      "expected": false
+    },
+    {
+      "description": "structs are compared field by field",
+      "property": "contains",
+      "comment": "Genericity: the element type is a struct, and every field of it counts.",
+      "input": {
+        "type": "Point",
+        "set": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "element": [
+          1,
+          4
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "set of structs is a subset of a larger set",
+      "property": "subset",
+      "comment": "Genericity: the element type is a struct.",
+      "input": {
+        "type": "Point",
+        "set1": [
+          [
+            1,
+            2
+          ]
+        ],
+        "set2": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "sets of bytes built from strings that share a letter are not disjoint",
+      "property": "disjoint",
+      "comment": "Genericity: the element type is u8, and the sets are built from strings with repeated letters.",
+      "input": {
+        "type": "u8",
+        "set1": "banana",
+        "set2": "cherry cake"
+      },
+      "expected": false
+    },
+    {
+      "description": "sets of the same size whose structs differ in one field are not equal",
+      "property": "equal",
+      "comment": "Genericity: the element type is a struct, and every field of it counts.",
+      "input": {
+        "type": "Point",
+        "set1": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "set2": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "sets built from the same duplicated elements in a different order are equal",
+      "property": "equal",
+      "comment": "Genericity: the element type is u8, and the sets are built from strings with repeated letters.",
+      "input": {
+        "type": "u8",
+        "set1": "mississippi",
+        "set2": "simp"
+      },
+      "expected": true
+    },
+    {
+      "description": "add many elements, each of them twice",
+      "property": "add",
+      "comment": "Catches sets whose storage never grows beyond its initial capacity, and hash tables that lose elements when they are resized.",
+      "input": {
+        "type": "u16",
+        "range": [
+          1,
+          1000
+        ]
+      },
+      "expected": null
+    },
+    {
+      "description": "add frees everything when an allocation fails",
+      "property": "add",
+      "check": "allocation failures",
+      "comment": "Fails each allocation in turn: a set that fails to grow must stay valid, so that deinit frees it exactly once.",
+      "input": {
+        "type": "i64",
+        "set": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "element": 9
+      },
+      "expected": [
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "description": "intersection of sets of bytes built from strings",
+      "property": "intersection",
+      "comment": "Genericity: the element type is u8, and the sets are built from strings with repeated letters.",
+      "input": {
+        "type": "u8",
+        "set1": "hello",
+        "set2": "world"
+      },
+      "expected": "lo"
+    },
+    {
+      "description": "intersection frees everything when an allocation fails",
+      "property": "intersection",
+      "check": "allocation failures",
+      "comment": "Fails each allocation in turn: the partly built result must not leak.",
+      "input": {
+        "type": "i64",
+        "set1": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "set2": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38
+        ]
+      },
+      "expected": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    {
+      "description": "difference of sets of 64-bit integers",
+      "property": "difference",
+      "comment": "Genericity: i64 elements at the bounds of the type.",
+      "input": {
+        "type": "i64",
+        "set1": [
+          -9223372036854775808,
+          0,
+          9223372036854775807
+        ],
+        "set2": [
+          0,
+          -9223372036854775807
+        ]
+      },
+      "expected": [
+        9223372036854775807,
+        -9223372036854775808
+      ]
+    },
+    {
+      "description": "difference frees everything when an allocation fails",
+      "property": "difference",
+      "check": "allocation failures",
+      "comment": "Fails each allocation in turn: the partly built result must not leak.",
+      "input": {
+        "type": "i64",
+        "set1": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "set2": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "description": "union of sets of enum values",
+      "property": "union",
+      "comment": "Genericity: the element type is an enum.",
+      "input": {
+        "type": "Color",
+        "set1": [
+          "red",
+          "green"
+        ],
+        "set2": [
+          "green",
+          "blue"
+        ]
+      },
+      "expected": [
+        "blue",
+        "green",
+        "red"
+      ]
+    },
+    {
+      "description": "union frees everything when an allocation fails",
+      "property": "union",
+      "check": "allocation failures",
+      "comment": "Fails each allocation in turn: the partly built result must not leak.",
+      "input": {
+        "type": "i64",
+        "set1": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "set2": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    }
+  ]
+}
