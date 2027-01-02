@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "description": "the decks come back with the other player to play first",
+      "comment": "After two tricks the decks are what they were at the start,\nbut now player B plays first and the game ends:\na solution that records the decks without whose turn it is\nreports a loop.",
+      "property": "simulateGame",
+      "input": {
+        "playerA": [
+          "2",
+          "J",
+          "2"
+        ],
+        "playerB": [
+          "2",
+          "2",
+          "J",
+          "2"
+        ]
+      },
+      "expected": {
+        "status": "finished",
+        "cards": 13,
+        "tricks": 3
+      }
+    },
+    {
+      "description": "no memory is leaked when an allocation fails",
+      "comment": "Fails every allocation in turn:\na solution that returns early without freeing what it already holds\nis reported as a leak.",
+      "property": "simulateGameWithAllocationFailures",
+      "input": {
+        "playerA": [
+          "J",
+          "2",
+          "3"
+        ],
+        "playerB": [
+          "4",
+          "J",
+          "5"
+        ]
+      },
+      "expected": {
+        "status": "loop",
+        "cards": 8,
+        "tricks": 3
+      }
+    }
+  ]
+}

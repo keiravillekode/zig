@@ -1111,6 +1111,14 @@
         "difficulty": 6
       },
       {
+        "slug": "camicia",
+        "name": "Camicia",
+        "uuid": "f8d5d26f-2760-4244-b345-a6679ab86895",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "change",
         "name": "Change",
         "uuid": "f43cb2e1-de01-4502-bc22-7b7bebbc10ab",
