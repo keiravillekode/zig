@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "description": "Reduction to lowest terms",
+      "cases": [
+        {
+          "description": "Reduce a rational number with negative numerator and denominator to lowest terms",
+          "property": "reduce",
+          "comment": "Both signs must cancel; a gcd computed from negative operands can itself come out negative.",
+          "input": { "r": [-6, -4] },
+          "expected": [3, 2]
+        },
+        {
+          "description": "Reduce zero with a negative denominator to lowest terms",
+          "property": "reduce",
+          "comment": "Zero has a single representation, 0/1, whatever the sign of the denominator.",
+          "input": { "r": [0, -5] },
+          "expected": [0, 1]
+        }
+      ]
+    },
+    {
+      "description": "Other integer types",
+      "cases": [
+        {
+          "description": "Add rational numbers that need 64 bits",
+          "property": "add",
+          "comment": "Rational(T) must compute with T, not with a fixed 32-bit integer.",
+          "input": { "type": "i64", "r1": [5000000007, 2], "r2": [5000000009, 2] },
+          "expected": [5000000008, 1]
+        },
+        {
+          "description": "Subtract rational numbers that need 128 bits",
+          "property": "sub",
+          "comment": "Rational(T) must compute with T, not with a fixed 64-bit integer.",
+          "input": { "type": "i128", "r1": ["1267650600228229401496703205376", 3], "r2": [1, 3] },
+          "expected": ["422550200076076467165567735125", 1]
+        },
+        {
+          "description": "Reduce the most negative 8-bit numerator to lowest terms",
+          "property": "reduce",
+          "comment": "-128 has no positive counterpart in an i8, so the gcd must not be computed by negating within i8.",
+          "input": { "type": "i8", "r": [-128, 64] },
+          "expected": [-2, 1]
+        }
+      ]
+    },
+    {
+      "description": "Intermediate results must not overflow",
+      "cases": [
+        {
+          "description": "Add 8-bit rational numbers with a common denominator",
+          "property": "add",
+          "comment": "The product of the denominators, 100 * 100, does not fit in an i8, but the result 1/50 does.",
+          "input": { "type": "i8", "r1": [1, 100], "r2": [1, 100] },
+          "expected": [1, 50]
+        },
+        {
+          "description": "Subtract 8-bit rational numbers with a common factor in the denominators",
+          "property": "sub",
+          "comment": "12 * 18 does not fit in an i8, but the least common denominator 36 does.",
+          "input": { "type": "i8", "r1": [5, 12], "r2": [7, 18] },
+          "expected": [1, 36]
+        },
+        {
+          "description": "Multiply 8-bit rational numbers whose factors cancel",
+          "property": "mul",
+          "comment": "63 * 8 does not fit in an i8, but 63/4 * 8/9 = 14/1 does.",
+          "input": { "type": "i8", "r1": [63, 4], "r2": [8, 9] },
+          "expected": [14, 1]
+        },
+        {
+          "description": "Divide 8-bit rational numbers whose factors cancel",
+          "property": "div",
+          "comment": "63 * 8 does not fit in an i8, but 63/4 / (-9/8) = -14/1 does.",
+          "input": { "type": "i8", "r1": [63, 4], "r2": [-9, 8] },
+          "expected": [-14, 1]
+        },
+        {
+          "description": "Raise an 8-bit rational number to a power that just fits",
+          "property": "exprational",
+          "comment": "3^4 = 81 fits in an i8; exponentiation by squaring must not square once more than needed (81 * 81).",
+          "input": { "type": "i8", "r": [2, 3], "n": 4 },
+          "expected": [16, 81]
+        }
+      ]
+    }
+  ]
+}

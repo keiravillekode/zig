@@ -1039,6 +1039,14 @@
         "difficulty": 5
       },
       {
+        "slug": "rational-numbers",
+        "name": "Rational Numbers",
+        "uuid": "efb6c6ea-3f6f-4db6-97db-2e69baab58c6",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 5
+      },
+      {
         "slug": "saddle-points",
         "name": "Saddle Points",
         "uuid": "f4028015-f47c-4826-9f19-814f452a27ce",
